@@ -1,0 +1,101 @@
+import type { Intensity, ScriptConfig } from '../types';
+import { filledDates } from './calendarGrid';
+
+const fileName = 'contribution-art.txt';
+
+function sh(value: string): string {
+  return `'${value.replaceAll("'", "'\"'\"'")}'`;
+}
+
+function ps(value: string): string {
+  return `'${value.replaceAll("'", "''")}'`;
+}
+
+function commitRows(year: number, cells: Record<string, Intensity>, config: ScriptConfig) {
+  return filledDates(year, cells).flatMap(({ dateKey, intensity }) =>
+    Array.from({ length: config.commitCounts[intensity as 1 | 2 | 3 | 4] }, (_, index) => ({
+      dateKey,
+      index: index + 1,
+      total: config.commitCounts[intensity as 1 | 2 | 3 | 4],
+    })),
+  );
+}
+
+export function generateBashScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
+  const rows = commitRows(config.year, cells, config);
+  const setup = config.initializeRepo
+    ? [
+        `REPO_NAME=${sh(config.repoName)}`,
+        'mkdir -p "$REPO_NAME"',
+        'cd "$REPO_NAME"',
+        'git init',
+      ]
+    : ['if [ ! -d .git ]; then echo "Run this inside a Git repository, or enable new repository initialization."; exit 1; fi'];
+  const pushBlock = config.autoPush
+    ? [
+        'read -r -p "Push branch to origin now? Type yes to continue: " CONFIRM_PUSH',
+        'if [ "$CONFIRM_PUSH" = "yes" ]; then git push -u origin "$BRANCH_NAME"; fi',
+      ]
+    : ['echo "Push was not enabled. Review the commits, then push manually if appropriate."'];
+
+  return [
+    '#!/usr/bin/env bash',
+    'set -euo pipefail',
+    '',
+    '# Commit Canvas generated script. Run only in a repository you own or are authorized to modify.',
+    'if ! command -v git >/dev/null 2>&1; then echo "Git is not installed or not on PATH."; exit 1; fi',
+    `BRANCH_NAME=${sh(config.branchName)}`,
+    `MESSAGE_PREFIX=${sh(config.commitMessagePrefix)}`,
+    ...setup,
+    'git checkout -B "$BRANCH_NAME"',
+    `touch ${sh(fileName)}`,
+    rows.length ? '' : 'echo "No filled cells were selected; nothing to commit."',
+    ...rows.map(
+      (row) =>
+        `echo "${row.dateKey} ${row.index}/${row.total}" >> ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git add ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git commit -m "$MESSAGE_PREFIX ${row.dateKey} #${row.index}"`,
+    ),
+    ...pushBlock,
+    'echo "Done."',
+    '',
+  ].join('\n');
+}
+
+export function generatePowerShellScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
+  const rows = commitRows(config.year, cells, config);
+  const setup = config.initializeRepo
+    ? [
+        `$RepoName = ${ps(config.repoName)}`,
+        'New-Item -ItemType Directory -Force -Path $RepoName | Out-Null',
+        'Set-Location $RepoName',
+        'git init',
+      ]
+    : ['if (-not (Test-Path .git)) { Write-Error "Run this inside a Git repository, or enable new repository initialization."; exit 1 }'];
+  const pushBlock = config.autoPush
+    ? [
+        '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
+        'if ($ConfirmPush -eq "yes") { git push -u origin $BranchName }',
+      ]
+    : ['Write-Host "Push was not enabled. Review the commits, then push manually if appropriate."'];
+
+  return [
+    '$ErrorActionPreference = "Stop"',
+    '',
+    '# Commit Canvas generated script. Run only in a repository you own or are authorized to modify.',
+    'if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Error "Git is not installed or not on PATH."; exit 1 }',
+    `$BranchName = ${ps(config.branchName)}`,
+    `$MessagePrefix = ${ps(config.commitMessagePrefix)}`,
+    ...setup,
+    'git checkout -B $BranchName',
+    `New-Item -ItemType File -Force -Path ${ps(fileName)} | Out-Null`,
+    rows.length ? '' : 'Write-Host "No filled cells were selected; nothing to commit."',
+    ...rows.map(
+      (row) =>
+        `$env:GIT_AUTHOR_DATE = "${row.dateKey}T12:00:00"; $env:GIT_COMMITTER_DATE = "${row.dateKey}T12:00:00"; Add-Content -Path ${ps(fileName)} -Value "${row.dateKey} ${row.index}/${row.total}"; git add ${ps(fileName)}; git commit -m "$MessagePrefix ${row.dateKey} #${row.index}"`,
+    ),
+    'Remove-Item Env:\\GIT_AUTHOR_DATE -ErrorAction SilentlyContinue',
+    'Remove-Item Env:\\GIT_COMMITTER_DATE -ErrorAction SilentlyContinue',
+    ...pushBlock,
+    'Write-Host "Done."',
+    '',
+  ].join('\n');
+}

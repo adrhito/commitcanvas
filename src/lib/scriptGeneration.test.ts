@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import type { ScriptConfig } from '../types';
+import { generateBashScript, generatePowerShellScript } from './scriptGeneration';
+
+const config: ScriptConfig = {
+  year: 2026,
+  repoName: 'art-repo',
+  branchName: 'main',
+  commitCounts: { 1: 1, 2: 2, 3: 3, 4: 4 },
+  commitMessagePrefix: 'art',
+  initializeRepo: false,
+  autoPush: true,
+};
+
+describe('script generation', () => {
+  it('generates dated bash commits and avoids destructive git commands', () => {
+    const script = generateBashScript({ '2026-01-01': 2 }, config);
+    expect(script.match(/git commit/g)).toHaveLength(2);
+    expect(script).toContain('GIT_AUTHOR_DATE="2026-01-01T12:00:00"');
+    expect(script).not.toMatch(/force|reset --hard|push -f/);
+  });
+
+  it('generates PowerShell commits with confirmation before push', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, config);
+    expect(script).toContain('Read-Host "Push branch to origin now? Type yes to continue"');
+    expect(script).toContain('$env:GIT_COMMITTER_DATE = "2026-01-01T12:00:00"');
+  });
+});
