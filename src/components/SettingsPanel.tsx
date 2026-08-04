@@ -35,6 +35,7 @@ export function SettingsPanel({
         <div className="space-y-3">
           <Field label="Repository name" value={config.repoName} onChange={(value) => patch({ repoName: value })} />
           <Field label="Branch name" value={config.branchName} onChange={(value) => patch({ branchName: value })} />
+          <Field label="GitHub repository URL" value={config.remoteUrl ?? ''} onChange={(value) => patch({ remoteUrl: value })} placeholder="https://github.com/you/your-repo.git" />
           <Field label="Commit prefix" value={config.commitMessagePrefix} onChange={(value) => patch({ commitMessagePrefix: value })} />
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={config.initializeRepo} onChange={(event) => patch({ initializeRepo: event.target.checked })} />
@@ -121,11 +122,11 @@ export function SettingsPanel({
   );
 }
 
-function Field({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+function Field({ label, value, onChange, placeholder = '' }: { label: string; value: string; onChange: (value: string) => void; placeholder?: string }) {
   return (
     <label className="block text-xs text-slate-400">
       {label}
-      <input className="mt-1 w-full rounded-md border border-line bg-ink px-3 py-2 text-sm text-slate-100" value={value} onChange={(event) => onChange(event.target.value)} />
+      <input className="mt-1 w-full rounded-md border border-line bg-ink px-3 py-2 text-sm text-slate-100 placeholder:text-slate-600" value={value} placeholder={placeholder} onChange={(event) => onChange(event.target.value)} />
     </label>
   );
 }

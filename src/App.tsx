@@ -17,6 +17,7 @@ const defaultConfig: ScriptConfig = {
   year: currentYear,
   repoName: 'commit-canvas-art',
   branchName: 'main',
+  remoteUrl: '',
   commitCounts: { 1: 1, 2: 3, 3: 6, 4: 10 },
   commitMessagePrefix: 'Commit Canvas',
   initializeRepo: true,
@@ -358,28 +359,41 @@ export function App() {
       </div>
       {showInstructions && (
         <div className="fixed inset-0 z-20 grid place-items-center bg-black/60 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
-          <section className="w-full max-w-lg rounded-lg border border-line bg-panel p-4 text-sm text-slate-300 shadow-glow">
+          <section className="max-h-[86vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-line bg-panel p-4 text-sm text-slate-300 shadow-glow">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 id="instructions-title" className="text-base font-semibold text-slate-100">Show Your Art On GitHub</h2>
+              <h2 id="instructions-title" className="text-base font-semibold text-slate-100">Put This Art On Your GitHub Profile</h2>
               <button className="rounded-md border border-line bg-ink/70 p-2 text-slate-300 hover:border-cyan-300 hover:text-cyan-100" title="Close instructions" onClick={() => setShowInstructions(false)}>
                 <X size={16} />
               </button>
             </div>
-            <ol className="space-y-2">
-              <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub in your browser. If you do not have an account yet, create one at <span className="text-cyan-100">github.com</span>.</li>
-              <li><span className="font-semibold text-slate-100">2.</span> Open a terminal and run <span className="text-cyan-100">git --version</span>. If that command is not found, install Git first.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> Make sure Git uses an email attached to your GitHub account, because GitHub uses that email to count contributions.</li>
-              <li><span className="font-semibold text-slate-100">4.</span> Create a new GitHub repository that you own, or use a repository you are allowed to change.</li>
-              <li><span className="font-semibold text-slate-100">5.</span> Draw your design here, choose a year, and set the repository name and branch. Use <span className="text-cyan-100">main</span> unless you know your default branch is different.</li>
-              <li><span className="font-semibold text-slate-100">6.</span> Download the PowerShell script on Windows, or the Bash script on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">7.</span> Open a terminal in the folder where you want the art repository to live, then run the downloaded script.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> When the script asks before pushing, confirm only if the repository is yours and GitHub sign-in already works on your computer.</li>
-              <li><span className="font-semibold text-slate-100">9.</span> Wait a few minutes, then open your GitHub profile. The contribution graph should update if GitHub counts those commits.</li>
+            <ol className="space-y-3">
+              <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub. If <span className="text-cyan-100">git --version</span> does not work in your terminal, install Git before continuing.</li>
+              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Name it the same as <span className="text-cyan-100">Repository name</span> in this app. Keep it empty: do not add a README, license, or gitignore.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste it into <span className="text-cyan-100">GitHub repository URL</span> in Script Settings.</li>
+              <li><span className="font-semibold text-slate-100">4.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
+              <li><span className="font-semibold text-slate-100">5.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
+              <li><span className="font-semibold text-slate-100">6.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
+              <li><span className="font-semibold text-slate-100">7.</span> Open a terminal in your Downloads folder, then run the script.</li>
+            </ol>
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+              <div className="rounded-md border border-line bg-ink/60 p-3">
+                <p className="font-semibold text-slate-100">Windows command</p>
+                <p className="mt-1 font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File .\commit-canvas.ps1</p>
+              </div>
+              <div className="rounded-md border border-line bg-ink/60 p-3">
+                <p className="font-semibold text-slate-100">macOS or Linux commands</p>
+                <p className="mt-1 font-mono text-xs text-cyan-100">chmod +x commit-canvas.sh</p>
+                <p className="font-mono text-xs text-cyan-100">./commit-canvas.sh</p>
+              </div>
+            </div>
+            <ol className="mt-3 space-y-3" start={8}>
+              <li><span className="font-semibold text-slate-100">8.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If GitHub asks you to sign in, finish that sign-in and run the push again.</li>
+              <li><span className="font-semibold text-slate-100">9.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
             </ol>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
-              <p className="font-semibold text-slate-200">Important details</p>
-              <p className="mt-1">GitHub only counts qualifying commits. Your commit email must match your GitHub account, commits usually need to land on the default branch, and private contributions depend on your account settings.</p>
-              <p className="mt-2">Use <span className="text-cyan-100">JSON</span> to save or move a Commit Canvas design. Use <span className="text-cyan-100">Import</span> to restore that `.json` file later. PNG files are preview images and cannot be imported back into the grid.</p>
+              <p className="font-semibold text-slate-200">If the art does not appear</p>
+              <p className="mt-1">Check that Git is using an email attached to your GitHub account, the commits are on <span className="text-cyan-100">main</span>, and your contribution settings allow the commits to show. GitHub controls which contributions count.</p>
+              <p className="mt-2">Use <span className="text-cyan-100">JSON</span> to save this design and <span className="text-cyan-100">Import</span> to restore it later. PNG is only a preview image.</p>
             </div>
           </section>
         </div>

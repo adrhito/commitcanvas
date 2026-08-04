@@ -16,6 +16,7 @@ export interface ScriptConfig {
   year: number;
   repoName: string;
   branchName: string;
+  remoteUrl: string;
   commitCounts: Record<1 | 2 | 3 | 4, number>;
   commitMessagePrefix: string;
   initializeRepo: boolean;

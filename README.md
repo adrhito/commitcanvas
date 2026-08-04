@@ -24,7 +24,7 @@ npm test
 
 1. Pick a target year.
 2. Draw on the 53-by-7 contribution grid with the pencil, fill color, templates, or pixel text.
-3. Configure repository, branch, commit counts, and commit message prefix.
+3. Configure repository, branch, GitHub repository URL, commit counts, and commit message prefix.
 4. Copy or download the generated Bash or PowerShell script.
 5. Run the script locally inside a repository you control, or let it initialize a new local repository.
 

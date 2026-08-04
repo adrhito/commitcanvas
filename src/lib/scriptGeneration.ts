@@ -21,6 +21,10 @@ function commitRows(year: number, cells: Record<string, Intensity>, config: Scri
   );
 }
 
+function remoteUrl(config: ScriptConfig): string {
+  return config.remoteUrl?.trim() ?? '';
+}
+
 export function generateBashScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
   const rows = commitRows(config.year, cells, config);
   const setup = config.initializeRepo
@@ -37,6 +41,17 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
         'if [ "$CONFIRM_PUSH" = "yes" ]; then git push -u origin "$BRANCH_NAME"; fi',
       ]
     : ['echo "Push was not enabled. Review the commits, then push manually if appropriate."'];
+  const remote = remoteUrl(config);
+  const remoteBlock = remote
+    ? [
+        `REMOTE_URL=${sh(remote)}`,
+        'if git remote get-url origin >/dev/null 2>&1; then',
+        '  git remote set-url origin "$REMOTE_URL"',
+        'else',
+        '  git remote add origin "$REMOTE_URL"',
+        'fi',
+      ]
+    : ['echo "No GitHub repository URL was provided. Add origin manually before pushing."'];
 
   return [
     '#!/usr/bin/env bash',
@@ -48,6 +63,7 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
     `MESSAGE_PREFIX=${sh(config.commitMessagePrefix)}`,
     ...setup,
     'git checkout -B "$BRANCH_NAME"',
+    ...remoteBlock,
     `touch ${sh(fileName)}`,
     rows.length ? '' : 'echo "No filled cells were selected; nothing to commit."',
     ...rows.map(
@@ -76,6 +92,17 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
         'if ($ConfirmPush -eq "yes") { git push -u origin $BranchName }',
       ]
     : ['Write-Host "Push was not enabled. Review the commits, then push manually if appropriate."'];
+  const remote = remoteUrl(config);
+  const remoteBlock = remote
+    ? [
+        `$RemoteUrl = ${ps(remote)}`,
+        'if (git remote get-url origin 2>$null) {',
+        '  git remote set-url origin $RemoteUrl',
+        '} else {',
+        '  git remote add origin $RemoteUrl',
+        '}',
+      ]
+    : ['Write-Host "No GitHub repository URL was provided. Add origin manually before pushing."'];
 
   return [
     '$ErrorActionPreference = "Stop"',
@@ -86,6 +113,7 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     `$MessagePrefix = ${ps(config.commitMessagePrefix)}`,
     ...setup,
     'git checkout -B $BranchName',
+    ...remoteBlock,
     `New-Item -ItemType File -Force -Path ${ps(fileName)} | Out-Null`,
     rows.length ? '' : 'Write-Host "No filled cells were selected; nothing to commit."',
     ...rows.map(
