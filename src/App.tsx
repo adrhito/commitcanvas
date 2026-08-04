@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { CalendarDays, Download, FileDown, FileUp, HelpCircle, Save, X } from 'lucide-react';
+import { Download, FileDown, FileUp, HelpCircle, Save, X } from 'lucide-react';
 import { GridEditor } from './components/GridEditor';
 import { Toolbar, colors } from './components/Toolbar';
 import { TemplateGallery } from './components/TemplateGallery';
@@ -297,7 +297,7 @@ export function App() {
       <header className="sticky top-0 z-10 border-b border-line bg-ink/90 backdrop-blur">
         <div className="mx-auto flex max-w-[1580px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="rounded-md border border-cyan-300/30 bg-cyan-300/10 p-2 text-cyan-200"><CalendarDays size={20} /></div>
+            <div className="rounded-md border border-emerald-300/30 bg-emerald-300/10 p-2" aria-hidden="true"><PixelHeart /></div>
             <div>
               <h1 className="text-lg font-semibold">Commit Canvas</h1>
               <p className="text-xs text-slate-400">Design contribution-graph artwork and generate local Git scripts.</p>
@@ -415,5 +415,29 @@ function TopButton({ label, Icon, onClick }: { label: string; Icon: typeof Save;
       <Icon size={15} />
       <span>{label}</span>
     </button>
+  );
+}
+
+function PixelHeart() {
+  const pixels = [
+    '0110110',
+    '1111111',
+    '1111111',
+    '0111110',
+    '0011100',
+    '0001000',
+  ];
+
+  return (
+    <div className="grid grid-cols-7 gap-[1px]" title="Commit Canvas">
+      {pixels.flatMap((row, rowIndex) =>
+        [...row].map((value, columnIndex) => (
+          <span
+            key={`${rowIndex}-${columnIndex}`}
+            className={`h-[3px] w-[3px] ${value === '1' ? 'bg-emerald-300 shadow-[0_0_6px_rgba(110,231,183,0.65)]' : 'bg-transparent'}`}
+          />
+        )),
+      )}
+    </div>
   );
 }
