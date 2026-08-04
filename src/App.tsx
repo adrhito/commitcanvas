@@ -21,7 +21,7 @@ const defaultConfig: ScriptConfig = {
   commitCounts: { 1: 1, 2: 3, 3: 6, 4: 10 },
   commitMessagePrefix: 'Commit Canvas',
   initializeRepo: true,
-  autoPush: false,
+  autoPush: true,
 };
 
 function readableTextIntensity(background: Intensity, selected: Intensity): Intensity {
@@ -371,7 +371,7 @@ export function App() {
               <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it any simple name, such as <span className="text-cyan-100">commit-canvas-art</span>. Keep it empty: do not add a README, license, or gitignore.</li>
               <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a normal folder name in <span className="text-cyan-100">Local folder name</span>. Do not put a URL there.</li>
               <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>.</li>
-              <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
+              <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
               <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
               <li><span className="font-semibold text-slate-100">8.</span> Open PowerShell or Terminal in the folder where the script was downloaded, then run it. If you are not in that folder, use the full file path instead.</li>
