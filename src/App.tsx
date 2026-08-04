@@ -370,7 +370,7 @@ export function App() {
             <ol className="space-y-3">
               <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub. If <span className="text-cyan-100">git --version</span> does not work in your terminal, install Git before continuing.</li>
               <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it a new simple name for this design, such as <span className="text-cyan-100">commit-canvas-art-2026</span>. Keep it empty: do not add a README, license, or gitignore.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a matching new folder name in <span className="text-cyan-100">Local folder name</span>. Do not reuse an old art folder and do not put a URL there.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a matching folder name in <span className="text-cyan-100">Local folder name</span>. Do not put a URL there. If that local folder already exists, the script automatically makes a fresh one like <span className="text-cyan-100">commit-canvas-art-2</span>.</li>
               <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>. The script uses it to run <span className="text-cyan-100">git remote add origin</span>.</li>
               <li><span className="font-semibold text-slate-100">5.</span> Make sure Git has your name and a GitHub email. If the script says they are missing, run the two commands it prints, then run the script again.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
@@ -400,7 +400,7 @@ export function App() {
             </ol>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">For a clean design</p>
-              <p className="mt-1">Use a new empty local folder and a new empty GitHub repository for each final artwork. Reusing an old art repository can layer old commits into the same contribution graph dates and distort the design.</p>
+              <p className="mt-1">Use a new empty GitHub repository for each final artwork. The script will make a fresh local folder if the old one already exists. Reusing an old GitHub art repository can layer old commits into the same contribution graph dates and distort the design.</p>
             </div>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If you already made commits but did not push</p>

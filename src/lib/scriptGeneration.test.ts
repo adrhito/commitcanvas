@@ -20,7 +20,7 @@ describe('script generation', () => {
     expect(script).toContain('GIT_AUTHOR_DATE="2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin "$REMOTE_URL"');
     expect(script).toContain('https://github.com/example/art-repo.git');
-    expect(script).toContain('use a new empty local folder and a new empty GitHub repository for each final design');
+    expect(script).toContain('Using new local folder $REPO_NAME because $BASE_REPO_NAME already exists.');
     expect(script).not.toMatch(/force|reset --hard|push -f/);
   });
 
@@ -65,6 +65,7 @@ describe('script generation', () => {
 
     expect(script).toContain("$RepoName = 'commit-canvas-art'");
     expect(script).toContain('$RepoPath = Join-Path $StartDirectory $RepoName');
+    expect(script).toContain('Using new local folder $RepoName because $BaseRepoName already exists.');
     expect(script).toContain("$RemoteUrl = 'https://github.com/adrhito/commit-canvas-art'");
     expect(script).not.toContain("$RepoName = 'https://github.com/adrhito/commit-canvas-art'");
   });

@@ -28,7 +28,7 @@ npm test
 4. Copy or download the generated Bash or PowerShell script.
 5. Run the script locally inside a repository you control, or let it initialize a new local repository.
 
-For the cleanest result, use a new empty local folder and a new empty GitHub repository for each final artwork. Reusing an old art repository can layer old commits into the same contribution graph dates and distort the design. The generated script refuses to initialize inside a non-empty local art folder, and it never force-pushes or deletes history.
+For the cleanest result, use a new empty GitHub repository for each final artwork. Reusing an old GitHub art repository can layer old commits into the same contribution graph dates and distort the design. If the local art folder already exists, the generated script automatically creates the next empty folder name, such as `commit-canvas-art-2`. It never force-pushes or deletes history.
 
 The generated scripts check that Git has `user.name` and `user.email` configured before making commits. The email should be attached to the user's GitHub account so the commits can qualify for the contribution graph.
 
