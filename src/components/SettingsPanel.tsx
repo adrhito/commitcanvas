@@ -33,7 +33,7 @@ export function SettingsPanel({
       <section className="rounded-lg border border-line bg-panel p-3 shadow-glow">
         <h2 className="mb-3 text-sm font-semibold text-slate-200">Script Settings</h2>
         <div className="space-y-3">
-          <Field label="Repository name" value={config.repoName} onChange={(value) => patch({ repoName: value })} />
+          <Field label="Local folder name" value={config.repoName} onChange={(value) => patch({ repoName: value })} placeholder="commit-canvas-art" />
           <Field label="Branch name" value={config.branchName} onChange={(value) => patch({ branchName: value })} />
           <Field label="GitHub repository URL" value={config.remoteUrl ?? ''} onChange={(value) => patch({ remoteUrl: value })} placeholder="https://github.com/you/your-repo.git" />
           <Field label="Commit prefix" value={config.commitMessagePrefix} onChange={(value) => patch({ commitMessagePrefix: value })} />

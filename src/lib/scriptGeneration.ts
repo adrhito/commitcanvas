@@ -21,15 +21,41 @@ function commitRows(year: number, cells: Record<string, Intensity>, config: Scri
   );
 }
 
+function isRemoteUrl(value: string): boolean {
+  return /^(https?:\/\/|ssh:\/\/|git@)/.test(value.trim());
+}
+
+function sanitizeFolderName(value: string): string {
+  const cleaned = value
+    .replace(/\.git$/i, '')
+    .replace(/[<>:"/\\|?*\x00-\x1F]+/g, '-')
+    .replace(/\s+/g, '-')
+    .replace(/^\.+|\.+$/g, '')
+    .replace(/-+/g, '-')
+    .trim();
+  return cleaned || 'commit-canvas-art';
+}
+
+function repoFolderName(config: ScriptConfig): string {
+  const value = config.repoName.trim();
+  if (!isRemoteUrl(value)) return sanitizeFolderName(value);
+  const withoutTrailingSlash = value.replace(/\/+$/, '');
+  return sanitizeFolderName(withoutTrailingSlash.split('/').pop() ?? '');
+}
+
 function remoteUrl(config: ScriptConfig): string {
-  return config.remoteUrl?.trim() ?? '';
+  const explicitRemote = config.remoteUrl?.trim() ?? '';
+  if (explicitRemote) return explicitRemote;
+  const repoName = config.repoName.trim();
+  return isRemoteUrl(repoName) ? repoName : '';
 }
 
 export function generateBashScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
   const rows = commitRows(config.year, cells, config);
+  const folderName = repoFolderName(config);
   const setup = config.initializeRepo
     ? [
-        `REPO_NAME=${sh(config.repoName)}`,
+        `REPO_NAME=${sh(folderName)}`,
         'mkdir -p "$REPO_NAME"',
         'cd "$REPO_NAME"',
         'git init',
@@ -38,7 +64,14 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
   const pushBlock = config.autoPush
     ? [
         'read -r -p "Push branch to origin now? Type yes to continue: " CONFIRM_PUSH',
-        'if [ "$CONFIRM_PUSH" = "yes" ]; then git push -u origin "$BRANCH_NAME"; fi',
+        'if [ "$CONFIRM_PUSH" = "yes" ]; then',
+        '  if git remote get-url origin >/dev/null 2>&1; then',
+        '    git push -u origin "$BRANCH_NAME"',
+        '  else',
+        '    echo "No origin remote is configured. Paste your GitHub repository URL into Commit Canvas and download the script again."',
+        '    exit 1',
+        '  fi',
+        'fi',
       ]
     : ['echo "Push was not enabled. Review the commits, then push manually if appropriate."'];
   const remote = remoteUrl(config);
@@ -78,9 +111,10 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
 
 export function generatePowerShellScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
   const rows = commitRows(config.year, cells, config);
+  const folderName = repoFolderName(config);
   const setup = config.initializeRepo
     ? [
-        `$RepoName = ${ps(config.repoName)}`,
+        `$RepoName = ${ps(folderName)}`,
         'New-Item -ItemType Directory -Force -Path $RepoName | Out-Null',
         'Set-Location $RepoName',
         'git init',
@@ -89,7 +123,14 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
   const pushBlock = config.autoPush
     ? [
         '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
-        'if ($ConfirmPush -eq "yes") { git push -u origin $BranchName }',
+        'if ($ConfirmPush -eq "yes") {',
+        '  if (git remote get-url origin 2>$null) {',
+        '    git push -u origin $BranchName',
+        '  } else {',
+        '    Write-Error "No origin remote is configured. Paste your GitHub repository URL into Commit Canvas and download the script again."',
+        '    exit 1',
+        '  }',
+        '}',
       ]
     : ['Write-Host "Push was not enabled. Review the commits, then push manually if appropriate."'];
   const remote = remoteUrl(config);

@@ -368,12 +368,13 @@ export function App() {
             </div>
             <ol className="space-y-3">
               <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub. If <span className="text-cyan-100">git --version</span> does not work in your terminal, install Git before continuing.</li>
-              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Name it the same as <span className="text-cyan-100">Repository name</span> in this app. Keep it empty: do not add a README, license, or gitignore.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste it into <span className="text-cyan-100">GitHub repository URL</span> in Script Settings.</li>
-              <li><span className="font-semibold text-slate-100">4.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
-              <li><span className="font-semibold text-slate-100">5.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
-              <li><span className="font-semibold text-slate-100">6.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">7.</span> Open a terminal in your Downloads folder, then run the script.</li>
+              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it any simple name, such as <span className="text-cyan-100">commit-canvas-art</span>. Keep it empty: do not add a README, license, or gitignore.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a normal folder name in <span className="text-cyan-100">Local folder name</span>. Do not put a URL there.</li>
+              <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>.</li>
+              <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
+              <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
+              <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> Open a terminal in your Downloads folder, then run the script.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
@@ -386,9 +387,9 @@ export function App() {
                 <p className="font-mono text-xs text-cyan-100">./commit-canvas.sh</p>
               </div>
             </div>
-            <ol className="mt-3 space-y-3" start={8}>
-              <li><span className="font-semibold text-slate-100">8.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If GitHub asks you to sign in, finish that sign-in and run the push again.</li>
-              <li><span className="font-semibold text-slate-100">9.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
+            <ol className="mt-3 space-y-3" start={9}>
+              <li><span className="font-semibold text-slate-100">9.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If GitHub asks you to sign in, finish that sign-in and run the push again.</li>
+              <li><span className="font-semibold text-slate-100">10.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
             </ol>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If the art does not appear</p>

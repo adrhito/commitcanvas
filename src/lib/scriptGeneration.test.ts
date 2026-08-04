@@ -29,4 +29,18 @@ describe('script generation', () => {
     expect(script).toContain('$env:GIT_COMMITTER_DATE = "2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin $RemoteUrl');
   });
+
+  it('treats an accidental URL folder name as a remote URL', () => {
+    const urlConfig = {
+      ...config,
+      repoName: 'https://github.com/adrhito/commit-canvas-art',
+      remoteUrl: '',
+      initializeRepo: true,
+    };
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, urlConfig);
+
+    expect(script).toContain("$RepoName = 'commit-canvas-art'");
+    expect(script).toContain("$RemoteUrl = 'https://github.com/adrhito/commit-canvas-art'");
+    expect(script).not.toContain("$RepoName = 'https://github.com/adrhito/commit-canvas-art'");
+  });
 });
