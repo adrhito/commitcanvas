@@ -337,7 +337,7 @@ export function App() {
         </aside>
         <div className="min-w-0 space-y-4">
           <GridEditor year={year} cells={cells} tool={tool} intensity={intensity} onPaint={paint} />
-          <ScriptGenerator bash={bash} powershell={powershell} onCopy={copy} onDownload={download} />
+          <ScriptGenerator bash={bash} powershell={powershell} year={year} onCopy={copy} onDownload={download} />
           <Education />
         </div>
         <div className="min-w-0">
@@ -374,17 +374,19 @@ export function App() {
               <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
               <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> Open a terminal in your Downloads folder, then run the script.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> Open PowerShell or Terminal in your Downloads folder, then run the script. If the browser added <span className="text-cyan-100">(1)</span>, use that exact file name.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">Windows command</p>
-                <p className="mt-1 font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File .\commit-canvas.ps1</p>
+                <p className="mt-1 font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year}.ps1"</p>
+                <p className="mt-2 text-xs text-slate-400">If your download is renamed:</p>
+                <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year} (1).ps1"</p>
               </div>
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">macOS or Linux commands</p>
-                <p className="mt-1 font-mono text-xs text-cyan-100">chmod +x commit-canvas.sh</p>
-                <p className="font-mono text-xs text-cyan-100">./commit-canvas.sh</p>
+                <p className="mt-1 font-mono text-xs text-cyan-100">chmod +x commit-canvas-{year}.sh</p>
+                <p className="font-mono text-xs text-cyan-100">./commit-canvas-{year}.sh</p>
               </div>
             </div>
             <ol className="mt-3 space-y-3" start={9}>

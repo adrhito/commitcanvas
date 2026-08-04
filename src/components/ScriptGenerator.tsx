@@ -3,11 +3,13 @@ import { Download, Copy } from 'lucide-react';
 export function ScriptGenerator({
   bash,
   powershell,
+  year,
   onCopy,
   onDownload,
 }: {
   bash: string;
   powershell: string;
+  year: number;
   onCopy: (value: string, label: string) => void;
   onDownload: (value: string, filename: string) => void;
 }) {
@@ -18,8 +20,8 @@ export function ScriptGenerator({
         <p className="text-xs text-slate-400">Run only inside a repository you own or are authorized to modify. Authentication uses your existing Git setup.</p>
       </div>
       <div className="grid gap-3">
-        <ScriptBlock title="Bash" value={bash} onCopy={() => onCopy(bash, 'Bash script')} onDownload={() => onDownload(bash, 'commit-canvas.sh')} />
-        <ScriptBlock title="PowerShell" value={powershell} onCopy={() => onCopy(powershell, 'PowerShell script')} onDownload={() => onDownload(powershell, 'commit-canvas.ps1')} />
+        <ScriptBlock title="Bash" value={bash} onCopy={() => onCopy(bash, 'Bash script')} onDownload={() => onDownload(bash, `commit-canvas-${year}.sh`)} />
+        <ScriptBlock title="PowerShell" value={powershell} onCopy={() => onCopy(powershell, 'PowerShell script')} onDownload={() => onDownload(powershell, `commit-canvas-${year}.ps1`)} />
       </div>
     </section>
   );
