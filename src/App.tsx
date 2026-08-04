@@ -374,13 +374,16 @@ export function App() {
               <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> checked. Turn on <span className="text-cyan-100">Offer confirmed push</span>.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
               <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> Open PowerShell or Terminal in your Downloads folder, then run the script. If the browser added <span className="text-cyan-100">(1)</span>, use that exact file name.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> Open PowerShell or Terminal in the folder where the script was downloaded, then run it. If you are not in that folder, use the full file path instead.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">Windows command</p>
+                <p className="mt-1 text-xs text-slate-400">Use this when PowerShell is open in the same folder as the downloaded file:</p>
                 <p className="mt-1 font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year}.ps1"</p>
-                <p className="mt-2 text-xs text-slate-400">If your download is renamed:</p>
+                <p className="mt-2 text-xs text-slate-400">If PowerShell says the file does not exist, use the full path from File Explorer:</p>
+                <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year}.ps1"</p>
+                <p className="mt-2 text-xs text-slate-400">If your browser renamed the download, use that exact file name:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year} (1).ps1"</p>
               </div>
               <div className="rounded-md border border-line bg-ink/60 p-3">

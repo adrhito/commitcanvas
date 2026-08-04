@@ -114,9 +114,11 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
   const folderName = repoFolderName(config);
   const setup = config.initializeRepo
     ? [
+        '$StartDirectory = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }',
         `$RepoName = ${ps(folderName)}`,
-        'New-Item -ItemType Directory -Force -Path $RepoName | Out-Null',
-        'Set-Location $RepoName',
+        '$RepoPath = Join-Path $StartDirectory $RepoName',
+        'New-Item -ItemType Directory -Force -Path $RepoPath | Out-Null',
+        'Set-Location $RepoPath',
         'git init',
       ]
     : ['if (-not (Test-Path .git)) { Write-Error "Run this inside a Git repository, or enable new repository initialization."; exit 1 }'];
@@ -149,6 +151,9 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     '$ErrorActionPreference = "Stop"',
     '',
     '# Commit Canvas generated script. Run only in a repository you own or are authorized to modify.',
+    '# To run a downloaded file from anywhere on Windows, use the full path:',
+    '# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"',
+    '# If your browser renamed the file, use that exact renamed .ps1 filename.',
     'if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Error "Git is not installed or not on PATH."; exit 1 }',
     `$BranchName = ${ps(config.branchName)}`,
     `$MessagePrefix = ${ps(config.commitMessagePrefix)}`,

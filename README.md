@@ -28,6 +28,12 @@ npm test
 4. Copy or download the generated Bash or PowerShell script.
 5. Run the script locally inside a repository you control, or let it initialize a new local repository.
 
+On Windows, `.\commit-canvas-2026.ps1` only works when PowerShell is open in the same folder as the file. If the script is somewhere else, use the full path, for example:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-2026.ps1"
+```
+
 The app can export/import JSON designs, save recent designs in localStorage, and export a PNG preview.
 
 ## Promoting Custom Presets
