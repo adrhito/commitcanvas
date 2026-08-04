@@ -56,24 +56,16 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
   const setup = config.initializeRepo
     ? [
         `REPO_NAME=${sh(folderName)}`,
+        'if [ -d "$REPO_NAME" ] && [ -n "$(find "$REPO_NAME" -mindepth 1 -maxdepth 1 2>/dev/null)" ]; then',
+        '  echo "The local folder $REPO_NAME already exists and is not empty."',
+        '  echo "To keep the artwork accurate, use a new empty local folder and a new empty GitHub repository for each final design."',
+        '  exit 1',
+        'fi',
         'mkdir -p "$REPO_NAME"',
         'cd "$REPO_NAME"',
         'git init',
       ]
     : ['if [ ! -d .git ]; then echo "Run this inside a Git repository, or enable new repository initialization."; exit 1; fi'];
-  const pushBlock = config.autoPush
-    ? [
-        'read -r -p "Push branch to origin now? Type yes to continue: " CONFIRM_PUSH',
-        'if [ "$CONFIRM_PUSH" = "yes" ]; then',
-        '  if git remote get-url origin >/dev/null 2>&1; then',
-        '    git push -u origin "$BRANCH_NAME"',
-        '  else',
-        '    echo "No origin remote is configured. Paste your GitHub repository URL into Commit Canvas and download the script again."',
-        '    exit 1',
-        '  fi',
-        'fi',
-      ]
-    : ['echo "Push was not enabled. Review the commits, then push manually if appropriate."'];
   const remote = remoteUrl(config);
   const remoteBlock = remote
     ? [
@@ -85,6 +77,26 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
         'fi',
       ]
     : ['echo "No GitHub repository URL was provided. Add origin manually before pushing."'];
+  const pushBlock = config.autoPush
+    ? [
+        'read -r -p "Push branch to origin now? Type yes to continue: " CONFIRM_PUSH',
+        'if [ "$CONFIRM_PUSH" = "yes" ]; then',
+        '  if ! git remote get-url origin >/dev/null 2>&1; then',
+        '    read -r -p "Paste your GitHub repository URL, then press Enter: " REMOTE_URL',
+        '    if [ -z "$REMOTE_URL" ]; then echo "No GitHub repository URL was provided. Skipping push."; exit 1; fi',
+        '    git remote add origin "$REMOTE_URL"',
+        '  fi',
+        '  git push -u origin "$BRANCH_NAME" || {',
+        '    echo "Push failed. If the GitHub repository is not empty, create a new empty GitHub repository for this design or delete the old art repository first."',
+        '    exit 1',
+        '  }',
+        'fi',
+      ]
+    : [
+        'echo "Push was not enabled. To push manually later, run:"',
+        'echo "  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git"',
+        'echo "  git push -u origin $BRANCH_NAME"',
+      ];
 
   return [
     '#!/usr/bin/env bash',
@@ -117,24 +129,15 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
         '$StartDirectory = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }',
         `$RepoName = ${ps(folderName)}`,
         '$RepoPath = Join-Path $StartDirectory $RepoName',
+        'if ((Test-Path $RepoPath) -and ((Get-ChildItem -Force -LiteralPath $RepoPath | Measure-Object).Count -gt 0)) {',
+        '  Write-Error "The local folder $RepoName already exists and is not empty. To keep the artwork accurate, use a new empty local folder and a new empty GitHub repository for each final design."',
+        '  exit 1',
+        '}',
         'New-Item -ItemType Directory -Force -Path $RepoPath | Out-Null',
         'Set-Location $RepoPath',
         'git init',
       ]
     : ['if (-not (Test-Path .git)) { Write-Error "Run this inside a Git repository, or enable new repository initialization."; exit 1 }'];
-  const pushBlock = config.autoPush
-    ? [
-        '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
-        'if ($ConfirmPush -eq "yes") {',
-        '  if (git remote get-url origin 2>$null) {',
-        '    git push -u origin $BranchName',
-        '  } else {',
-        '    Write-Error "No origin remote is configured. Paste your GitHub repository URL into Commit Canvas and download the script again."',
-        '    exit 1',
-        '  }',
-        '}',
-      ]
-    : ['Write-Host "Push was not enabled. Review the commits, then push manually if appropriate."'];
   const remote = remoteUrl(config);
   const remoteBlock = remote
     ? [
@@ -146,6 +149,27 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
         '}',
       ]
     : ['Write-Host "No GitHub repository URL was provided. Add origin manually before pushing."'];
+  const pushBlock = config.autoPush
+    ? [
+        '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
+        'if ($ConfirmPush -eq "yes") {',
+        '  if (-not (git remote get-url origin 2>$null)) {',
+        '    $RemoteUrl = Read-Host "Paste your GitHub repository URL, then press Enter"',
+        '    if ([string]::IsNullOrWhiteSpace($RemoteUrl)) { Write-Error "No GitHub repository URL was provided. Skipping push."; exit 1 }',
+        '    git remote add origin $RemoteUrl',
+        '  }',
+        '  git push -u origin $BranchName',
+        '  if ($LASTEXITCODE -ne 0) {',
+        '    Write-Error "Push failed. If the GitHub repository is not empty, create a new empty GitHub repository for this design or delete the old art repository first."',
+        '    exit 1',
+        '  }',
+        '}',
+      ]
+    : [
+        'Write-Host "Push was not enabled. To push manually later, run:"',
+        'Write-Host "  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git"',
+        'Write-Host "  git push -u origin $BranchName"',
+      ];
 
   return [
     '$ErrorActionPreference = "Stop"',

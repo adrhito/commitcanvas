@@ -36,6 +36,7 @@ export function SettingsPanel({
           <Field label="Local folder name" value={config.repoName} onChange={(value) => patch({ repoName: value })} placeholder="commit-canvas-art" />
           <Field label="Branch name" value={config.branchName} onChange={(value) => patch({ branchName: value })} />
           <Field label="GitHub repository URL" value={config.remoteUrl ?? ''} onChange={(value) => patch({ remoteUrl: value })} placeholder="https://github.com/you/your-repo.git" />
+          <p className="-mt-2 text-xs text-slate-500">Used for `git remote add origin` so the script can push your art.</p>
           <Field label="Commit prefix" value={config.commitMessagePrefix} onChange={(value) => patch({ commitMessagePrefix: value })} />
           <label className="flex items-center gap-2 text-sm text-slate-300">
             <input type="checkbox" checked={config.initializeRepo} onChange={(event) => patch({ initializeRepo: event.target.checked })} />

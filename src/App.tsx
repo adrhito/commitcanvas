@@ -368,9 +368,9 @@ export function App() {
             </div>
             <ol className="space-y-3">
               <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub. If <span className="text-cyan-100">git --version</span> does not work in your terminal, install Git before continuing.</li>
-              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it any simple name, such as <span className="text-cyan-100">commit-canvas-art</span>. Keep it empty: do not add a README, license, or gitignore.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a normal folder name in <span className="text-cyan-100">Local folder name</span>. Do not put a URL there.</li>
-              <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>.</li>
+              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it a new simple name for this design, such as <span className="text-cyan-100">commit-canvas-art-2026</span>. Keep it empty: do not add a README, license, or gitignore.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a matching new folder name in <span className="text-cyan-100">Local folder name</span>. Do not reuse an old art folder and do not put a URL there.</li>
+              <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>. The script uses it to run <span className="text-cyan-100">git remote add origin</span>.</li>
               <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
               <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
@@ -393,9 +393,19 @@ export function App() {
               </div>
             </div>
             <ol className="mt-3 space-y-3" start={9}>
-              <li><span className="font-semibold text-slate-100">9.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If GitHub asks you to sign in, finish that sign-in and run the push again.</li>
+              <li><span className="font-semibold text-slate-100">9.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If it asks for a GitHub repository URL, paste the URL for the empty repository you created.</li>
               <li><span className="font-semibold text-slate-100">10.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
             </ol>
+            <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
+              <p className="font-semibold text-slate-200">For a clean design</p>
+              <p className="mt-1">Use a new empty local folder and a new empty GitHub repository for each final artwork. Reusing an old art repository can layer old commits into the same contribution graph dates and distort the design.</p>
+            </div>
+            <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
+              <p className="font-semibold text-slate-200">If you already made commits but did not push</p>
+              <p className="mt-1">Run these inside the folder where the commits were created:</p>
+              <p className="mt-2 font-mono text-cyan-100">git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git</p>
+              <p className="font-mono text-cyan-100">git push -u origin main</p>
+            </div>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If the art does not appear</p>
               <p className="mt-1">Check that Git is using an email attached to your GitHub account, the commits are on <span className="text-cyan-100">main</span>, and your contribution settings allow the commits to show. GitHub controls which contributions count.</p>

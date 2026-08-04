@@ -15,19 +15,22 @@ const config: ScriptConfig = {
 
 describe('script generation', () => {
   it('generates dated bash commits and avoids destructive git commands', () => {
-    const script = generateBashScript({ '2026-01-01': 2 }, config);
+    const script = generateBashScript({ '2026-01-01': 2 }, { ...config, initializeRepo: true });
     expect(script.match(/git commit/g)).toHaveLength(2);
     expect(script).toContain('GIT_AUTHOR_DATE="2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin "$REMOTE_URL"');
     expect(script).toContain('https://github.com/example/art-repo.git');
+    expect(script).toContain('use a new empty local folder and a new empty GitHub repository for each final design');
     expect(script).not.toMatch(/force|reset --hard|push -f/);
   });
 
   it('generates PowerShell commits with confirmation before push', () => {
     const script = generatePowerShellScript({ '2026-01-01': 1 }, config);
     expect(script).toContain('Read-Host "Push branch to origin now? Type yes to continue"');
+    expect(script).toContain('Read-Host "Paste your GitHub repository URL, then press Enter"');
     expect(script).toContain('$env:GIT_COMMITTER_DATE = "2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin $RemoteUrl');
+    expect(script).toContain('If the GitHub repository is not empty, create a new empty GitHub repository');
     expect(script).toContain('# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"');
   });
 
@@ -44,5 +47,12 @@ describe('script generation', () => {
     expect(script).toContain('$RepoPath = Join-Path $StartDirectory $RepoName');
     expect(script).toContain("$RemoteUrl = 'https://github.com/adrhito/commit-canvas-art'");
     expect(script).not.toContain("$RepoName = 'https://github.com/adrhito/commit-canvas-art'");
+  });
+
+  it('prints manual push commands when confirmed push is disabled', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, autoPush: false });
+
+    expect(script).toContain('git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git');
+    expect(script).toContain('git push -u origin $BranchName');
   });
 });
