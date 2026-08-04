@@ -1,4 +1,4 @@
-import { addDays, format, getDay, isSameYear, startOfYear } from 'date-fns';
+import { addDays, format, getDay, isAfter, isBefore, isSameYear, startOfYear, startOfWeek, subYears } from 'date-fns';
 import type { GridCell, Intensity } from '../types';
 
 export const COLUMNS = 53;
@@ -9,14 +9,32 @@ export function dateKey(date: Date): string {
   return format(date, 'yyyy-MM-dd');
 }
 
-export function buildCalendarGrid(year: number, cells: Record<string, Intensity> = EMPTY_CELLS): GridCell[] {
-  const jan1 = startOfYear(new Date(year, 0, 1));
-  const firstSunday = addDays(jan1, -getDay(jan1));
+function rollingProfileWindow(year: number, referenceDate = new Date()) {
+  const today = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
+  if (year !== today.getFullYear()) {
+    const jan1 = startOfYear(new Date(year, 0, 1));
+    return {
+      start: addDays(jan1, -getDay(jan1)),
+      end: new Date(year, 11, 31),
+      mode: 'year',
+    };
+  }
+
+  const start = startOfWeek(subYears(today, 1), { weekStartsOn: 0 });
+  return {
+    start,
+    end: today,
+    mode: 'rolling',
+  };
+}
+
+export function buildCalendarGrid(year: number, cells: Record<string, Intensity> = EMPTY_CELLS, referenceDate = new Date()): GridCell[] {
+  const window = rollingProfileWindow(year, referenceDate);
 
   return Array.from({ length: COLUMNS * ROWS }, (_, index) => {
     const column = Math.floor(index / ROWS);
     const row = index % ROWS;
-    const date = addDays(firstSunday, index);
+    const date = addDays(window.start, index);
     const key = dateKey(date);
 
     return {
@@ -24,22 +42,24 @@ export function buildCalendarGrid(year: number, cells: Record<string, Intensity>
       row,
       date,
       dateKey: key,
-      inYear: isSameYear(date, jan1),
+      inYear: window.mode === 'rolling' ? !isBefore(date, window.start) && !isAfter(date, window.end) : isSameYear(date, new Date(year, 0, 1)),
       intensity: cells[key] ?? 0,
     };
   });
 }
 
-export function monthLabels(year: number): { label: string; column: number }[] {
-  const grid = buildCalendarGrid(year);
-  return Array.from({ length: 12 }, (_, month) => {
-    const key = dateKey(new Date(year, month, 1));
-    const cell = grid.find((item) => item.dateKey === key);
-    return {
-      label: format(new Date(year, month, 1), 'MMM'),
-      column: cell?.column ?? 0,
-    };
-  }).filter((item, index, items) => index === 0 || item.column !== items[index - 1].column);
+export function monthLabels(year: number, referenceDate = new Date()): { label: string; column: number }[] {
+  const grid = buildCalendarGrid(year, EMPTY_CELLS, referenceDate);
+  const labels: { label: string; column: number }[] = [];
+
+  grid.forEach((cell) => {
+    const isFirstVisibleOfMonth = cell.inYear && cell.date.getDate() <= 7;
+    if (!isFirstVisibleOfMonth) return;
+    const label = format(cell.date, 'MMM');
+    if (labels[labels.length - 1]?.label !== label) labels.push({ label, column: cell.column });
+  });
+
+  return labels;
 }
 
 export function normalizeCells(year: number, cells: Record<string, Intensity>): Record<string, Intensity> {

@@ -46,6 +46,13 @@ export function SettingsPanel({
             <input type="checkbox" checked={config.autoPush} onChange={(event) => patch({ autoPush: event.target.checked })} />
             Offer confirmed push
           </label>
+          <label className="flex items-start gap-2 text-sm text-slate-300">
+            <input className="mt-1" type="checkbox" checked={config.replaceExistingHistory} onChange={(event) => patch({ replaceExistingHistory: event.target.checked })} />
+            <span>
+              Replace existing art repo history
+              <span className="mt-1 block text-xs text-amber-200/80">Requires typed confirmation and force-updates only this configured branch. It cannot clear unrelated GitHub profile activity from other repositories.</span>
+            </span>
+          </label>
         </div>
       </section>
       <section className="rounded-lg border border-line bg-panel p-3 shadow-glow">

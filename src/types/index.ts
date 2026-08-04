@@ -21,6 +21,7 @@ export interface ScriptConfig {
   commitMessagePrefix: string;
   initializeRepo: boolean;
   autoPush: boolean;
+  replaceExistingHistory: boolean;
 }
 
 export interface SavedDesign {

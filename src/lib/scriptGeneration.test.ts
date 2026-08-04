@@ -11,6 +11,7 @@ const config: ScriptConfig = {
   commitMessagePrefix: 'art',
   initializeRepo: false,
   autoPush: true,
+  replaceExistingHistory: false,
 };
 
 describe('script generation', () => {
@@ -35,8 +36,17 @@ describe('script generation', () => {
     expect(script).not.toContain('if (-not (git remote get-url origin');
     expect(script).toContain('git config --global user.name "Your Name"');
     expect(script).not.toContain('\\"Your Name\\"');
-    expect(script).toContain('If the GitHub repository is not empty, create a new empty GitHub repository');
     expect(script).toContain('# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"');
+  });
+
+  it('generates explicit replacement mode with typed confirmation and force-with-lease', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, initializeRepo: true, replaceExistingHistory: true });
+
+    expect(script).toContain('$ReplaceExistingHistory = $true');
+    expect(script).toContain('Type replace to continue');
+    expect(script).toContain('git checkout --orphan $ReplacementBranch');
+    expect(script).toContain('Type replace again to force-update the remote branch');
+    expect(script).toContain('git push --force-with-lease -u origin $BranchName');
   });
 
   it('exits before setup when there are no filled cells', () => {

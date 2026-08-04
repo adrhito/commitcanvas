@@ -22,13 +22,15 @@ npm test
 
 ## Usage
 
-1. Pick a target year.
+1. Pick a target year. The current year follows GitHub's rolling one-year profile window ending today.
 2. Draw on the 53-by-7 contribution grid with the pencil, fill color, templates, or pixel text.
 3. Configure local folder name, branch, GitHub repository URL, commit counts, and commit message prefix.
-4. Copy or download the generated Bash or PowerShell script.
-5. Run the script locally inside a repository you control, or let it initialize a new local repository.
+4. On Windows, click **Copy PowerShell To Paste**, paste the whole block into PowerShell, and press Enter. Downloading the file is optional.
+5. Run the script locally only for a repository you control, or let it initialize a new local repository.
 
-For the cleanest result, use a new empty GitHub repository for each final artwork. Reusing an old GitHub art repository can layer old commits into the same contribution graph dates and distort the design. If the local art folder already exists, the generated script automatically creates the next empty folder name, such as `commit-canvas-art-2`. It never force-pushes or deletes history.
+Replacement mode lets you reuse the same art-only repository. It clears the generated local files, creates a new branch history for the selected branch, and uses `git push --force-with-lease` only after typed confirmation. Do not enable this for a repository with work you care about.
+
+Commit Canvas can replace only the configured art repository branch. It cannot clear unrelated GitHub profile contributions from other repositories, organizations, issues, or pull requests.
 
 The generated scripts check that Git has `user.name` and `user.email` configured before making commits. The email should be attached to the user's GitHub account so the commits can qualify for the contribution graph.
 
@@ -42,10 +44,10 @@ if ($LASTEXITCODE -eq 0) { git remote set-url origin https://github.com/YOUR-USE
 git push -u origin main
 ```
 
-On Windows, `.\commit-canvas-2026.ps1` only works when PowerShell is open in the same folder as the file. If the script is somewhere else, use the full path, for example:
+On Windows, copy/paste is easiest. If you download the script instead, `.\commit-canvas.ps1` only works when PowerShell is open in the same folder as the file. If the script is somewhere else, use the full path, for example:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-2026.ps1"
+powershell -ExecutionPolicy Bypass -File "D:\commit-canvas.ps1"
 ```
 
 The app can export/import JSON designs, save recent designs in localStorage, and export a PNG preview.
@@ -64,6 +66,6 @@ Default presets are stored by contribution-grid position, not date, so they work
 
 ## Safety And Limitations
 
-The generated scripts only modify `contribution-art.txt`, use `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`, do not force-push, do not rewrite history, and never ask for GitHub passwords or access tokens. Any optional push requires local Git authentication that is already configured.
+The generated scripts only create generated contribution-art commits in the configured repository, use `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE`, and never ask for GitHub passwords or access tokens. Replacement mode can rewrite the selected art branch with `--force-with-lease` after typed confirmation.
 
 GitHub decides which contributions appear. The commit email must be associated with the account, commits usually need to be on the default or an eligible branch, and private contributions depend on account settings. Artificial activity can be inappropriate if it misrepresents genuine development work; this project is intended as a creative visualization and educational Git exercise.

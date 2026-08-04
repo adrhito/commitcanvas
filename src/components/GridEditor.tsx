@@ -56,7 +56,7 @@ export function GridEditor({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold text-slate-100">Contribution Canvas</h2>
-          <p className="text-xs text-slate-400">Click or drag to draw. Disabled squares are outside {year}.</p>
+          <p className="text-xs text-slate-400">Click or drag to draw. Current-year mode follows GitHub's rolling one-year profile window ending today.</p>
         </div>
         <div className="text-xs text-slate-400">{grid.filter((cell) => cell.inYear && cell.intensity > 0).length} filled days</div>
       </div>

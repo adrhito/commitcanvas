@@ -22,6 +22,7 @@ const defaultConfig: ScriptConfig = {
   commitMessagePrefix: 'Commit Canvas',
   initializeRepo: true,
   autoPush: true,
+  replaceExistingHistory: true,
 };
 
 function readableTextIntensity(background: Intensity, selected: Intensity): Intensity {
@@ -246,7 +247,7 @@ export function App() {
     const nextCells = normalizeCells(design.year, design.cells);
     cellsRef.current = nextCells;
     setYear(design.year);
-    setConfig(design.config);
+    setConfig({ ...defaultConfig, ...design.config, year: design.year });
     setCells(nextCells);
     setHistory([nextCells]);
     setHistoryIndex(0);
@@ -300,7 +301,7 @@ export function App() {
             <PixelHeart />
             <div>
               <h1 className="text-lg font-semibold">Commit Canvas</h1>
-              <p className="text-xs text-slate-400">Design contribution-graph artwork and generate local Git scripts.</p>
+              <p className="text-xs text-slate-400">Design artwork for GitHub's rolling contribution graph and generate local Git scripts.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -338,7 +339,7 @@ export function App() {
         </aside>
         <div className="min-w-0 space-y-4">
           <GridEditor year={year} cells={cells} tool={tool} intensity={intensity} onPaint={paint} />
-          <ScriptGenerator bash={bash} powershell={powershell} year={year} onCopy={copy} onDownload={download} />
+          <ScriptGenerator bash={bash} powershell={powershell} onCopy={copy} onDownload={download} />
           <Education />
         </div>
         <div className="min-w-0">
@@ -369,19 +370,19 @@ export function App() {
             </div>
             <ol className="space-y-3">
               <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub. If <span className="text-cyan-100">git --version</span> does not work in your terminal, install Git before continuing.</li>
-              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it a new simple name for this design, such as <span className="text-cyan-100">commit-canvas-art-2026</span>. Keep it empty: do not add a README, license, or gitignore.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a matching folder name in <span className="text-cyan-100">Local folder name</span>. Do not put a URL there. If that local folder already exists, the script automatically makes a fresh one like <span className="text-cyan-100">commit-canvas-art-2</span>.</li>
-              <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>. The script uses it to run <span className="text-cyan-100">git remote add origin</span>.</li>
+              <li><span className="font-semibold text-slate-100">2.</span> On GitHub, create or choose an art-only repository, such as <span className="text-cyan-100">commit-canvas-art</span>. Do not use a repository with work you care about.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put the local folder name in <span className="text-cyan-100">Local folder name</span>. You can reuse the same folder and same repository for new designs.</li>
+              <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>. The script uses it for <span className="text-cyan-100">origin</span>.</li>
               <li><span className="font-semibold text-slate-100">5.</span> Make sure Git has your name and a GitHub email. If the script says they are missing, run the two commands it prints, then run the script again.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
-              <li><span className="font-semibold text-slate-100">7.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">9.</span> Open PowerShell or Terminal in the folder where the script was downloaded, then run it. If you are not in that folder, use the full file path instead.</li>
+              <li><span className="font-semibold text-slate-100">7.</span> Draw your art. The current year follows GitHub's rolling one-year profile graph ending today, not January 1 through December 31.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> In Generated Scripts, click <span className="text-cyan-100">Copy PowerShell To Paste</span>. Open PowerShell, paste the whole block, and press Enter.</li>
+              <li><span className="font-semibold text-slate-100">9.</span> If the script warns that it will replace history, type <span className="text-cyan-100">replace</span> only if this is an art-only repository you are willing to overwrite.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">Windows command</p>
-                <p className="mt-1 text-xs text-slate-400">Use the full file path from File Explorer. This works no matter which folder PowerShell is open in:</p>
+                <p className="mt-1 text-xs text-slate-400">Easiest: copy the generated PowerShell block, paste it into PowerShell, and press Enter. If you download instead, use the full file path:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year}.ps1"</p>
                 <p className="mt-2 text-xs text-slate-400">If your browser renamed the download, use that exact full path:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year} (1).ps1"</p>
@@ -395,12 +396,12 @@ export function App() {
               </div>
             </div>
             <ol className="mt-3 space-y-3" start={10}>
-              <li><span className="font-semibold text-slate-100">10.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If it asks for a GitHub repository URL, paste the URL for the empty repository you created.</li>
+              <li><span className="font-semibold text-slate-100">10.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If it asks for a GitHub repository URL, paste the URL for your art repository.</li>
               <li><span className="font-semibold text-slate-100">11.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
             </ol>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
-              <p className="font-semibold text-slate-200">For a clean design</p>
-              <p className="mt-1">Use a new empty GitHub repository for each final artwork. The script will make a fresh local folder if the old one already exists. Reusing an old GitHub art repository can layer old commits into the same contribution graph dates and distort the design.</p>
+              <p className="font-semibold text-slate-200">What can be cleared</p>
+              <p className="mt-1">Commit Canvas can replace the history of the configured art repository branch after typed confirmation. It cannot clear unrelated GitHub profile contributions from other repositories, organizations, issues, or pull requests.</p>
             </div>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If you already made commits but did not push</p>
