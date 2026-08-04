@@ -360,18 +360,27 @@ export function App() {
         <div className="fixed inset-0 z-20 grid place-items-center bg-black/60 px-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="instructions-title">
           <section className="w-full max-w-lg rounded-lg border border-line bg-panel p-4 text-sm text-slate-300 shadow-glow">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 id="instructions-title" className="text-base font-semibold text-slate-100">Import Your Art</h2>
+              <h2 id="instructions-title" className="text-base font-semibold text-slate-100">Show Your Art On GitHub</h2>
               <button className="rounded-md border border-line bg-ink/70 p-2 text-slate-300 hover:border-cyan-300 hover:text-cyan-100" title="Close instructions" onClick={() => setShowInstructions(false)}>
                 <X size={16} />
               </button>
             </div>
             <ol className="space-y-2">
-              <li><span className="font-semibold text-slate-100">1.</span> Use <span className="text-cyan-100">JSON</span> to export a Commit Canvas design file.</li>
-              <li><span className="font-semibold text-slate-100">2.</span> Use <span className="text-cyan-100">Import</span> and choose that `.json` file to restore the canvas.</li>
-              <li><span className="font-semibold text-slate-100">3.</span> Import replaces the current grid, year, and script settings with the saved design.</li>
-              <li><span className="font-semibold text-slate-100">4.</span> Use <span className="text-cyan-100">Save</span> for browser-local saves on this device.</li>
+              <li><span className="font-semibold text-slate-100">1.</span> Sign in to GitHub in your browser. If you do not have an account yet, create one at <span className="text-cyan-100">github.com</span>.</li>
+              <li><span className="font-semibold text-slate-100">2.</span> Open a terminal and run <span className="text-cyan-100">git --version</span>. If that command is not found, install Git first.</li>
+              <li><span className="font-semibold text-slate-100">3.</span> Make sure Git uses an email attached to your GitHub account, because GitHub uses that email to count contributions.</li>
+              <li><span className="font-semibold text-slate-100">4.</span> Create a new GitHub repository that you own, or use a repository you are allowed to change.</li>
+              <li><span className="font-semibold text-slate-100">5.</span> Draw your design here, choose a year, and set the repository name and branch. Use <span className="text-cyan-100">main</span> unless you know your default branch is different.</li>
+              <li><span className="font-semibold text-slate-100">6.</span> Download the PowerShell script on Windows, or the Bash script on macOS or Linux.</li>
+              <li><span className="font-semibold text-slate-100">7.</span> Open a terminal in the folder where you want the art repository to live, then run the downloaded script.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> When the script asks before pushing, confirm only if the repository is yours and GitHub sign-in already works on your computer.</li>
+              <li><span className="font-semibold text-slate-100">9.</span> Wait a few minutes, then open your GitHub profile. The contribution graph should update if GitHub counts those commits.</li>
             </ol>
-            <p className="mt-3 text-xs text-slate-500">Only Commit Canvas JSON files are accepted. PNG export is for preview images and cannot be imported back into the grid.</p>
+            <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
+              <p className="font-semibold text-slate-200">Important details</p>
+              <p className="mt-1">GitHub only counts qualifying commits. Your commit email must match your GitHub account, commits usually need to land on the default branch, and private contributions depend on your account settings.</p>
+              <p className="mt-2">Use <span className="text-cyan-100">JSON</span> to save or move a Commit Canvas design. Use <span className="text-cyan-100">Import</span> to restore that `.json` file later. PNG files are preview images and cannot be imported back into the grid.</p>
+            </div>
           </section>
         </div>
       )}
