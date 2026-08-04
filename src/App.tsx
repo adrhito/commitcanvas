@@ -312,6 +312,7 @@ export function App() {
             <TopButton label="PNG" Icon={Download} onClick={exportPng} />
             <TopButton label="Import" Icon={FileUp} onClick={() => fileInputRef.current?.click()} />
             <TopButton label="Instructions" Icon={HelpCircle} onClick={() => setShowInstructions(true)} />
+            <TopLink label="Star" Icon={Star} href="https://github.com/adrhito/commitcanvas" />
             <input ref={fileInputRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => event.target.files?.[0] && importJson(event.target.files[0])} />
           </div>
         </div>
@@ -440,6 +441,15 @@ function TopButton({ label, Icon, onClick }: { label: string; Icon: typeof Save;
       <Icon size={15} />
       <span>{label}</span>
     </button>
+  );
+}
+
+function TopLink({ label, Icon, href }: { label: string; Icon: typeof Save; href: string }) {
+  return (
+    <a className="flex items-center gap-2 rounded-md border border-line bg-panel px-3 py-2 text-sm text-slate-300 hover:border-cyan-300 hover:text-cyan-100" href={href} target="_blank" rel="noreferrer">
+      <Icon size={15} />
+      <span>{label}</span>
+    </a>
   );
 }
 
