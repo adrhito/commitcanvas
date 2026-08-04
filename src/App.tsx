@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, FileDown, FileUp, HelpCircle, Save, X } from 'lucide-react';
+import { Download, FileDown, FileUp, HelpCircle, Save, Star, X } from 'lucide-react';
 import { GridEditor } from './components/GridEditor';
 import { Toolbar, colors } from './components/Toolbar';
 import { TemplateGallery } from './components/TemplateGallery';
@@ -371,20 +371,21 @@ export function App() {
               <li><span className="font-semibold text-slate-100">2.</span> On GitHub, click <span className="text-cyan-100">New repository</span>. Give it a new simple name for this design, such as <span className="text-cyan-100">commit-canvas-art-2026</span>. Keep it empty: do not add a README, license, or gitignore.</li>
               <li><span className="font-semibold text-slate-100">3.</span> In Commit Canvas, put a matching new folder name in <span className="text-cyan-100">Local folder name</span>. Do not reuse an old art folder and do not put a URL there.</li>
               <li><span className="font-semibold text-slate-100">4.</span> Copy the GitHub repository URL. It looks like <span className="text-cyan-100">https://github.com/your-name/your-repo.git</span>. Paste that URL into <span className="text-cyan-100">GitHub repository URL</span>. The script uses it to run <span className="text-cyan-100">git remote add origin</span>.</li>
-              <li><span className="font-semibold text-slate-100">5.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
-              <li><span className="font-semibold text-slate-100">6.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
-              <li><span className="font-semibold text-slate-100">7.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> Open PowerShell or Terminal in the folder where the script was downloaded, then run it. If you are not in that folder, use the full file path instead.</li>
+              <li><span className="font-semibold text-slate-100">5.</span> Make sure Git has your name and a GitHub email. If the script says they are missing, run the two commands it prints, then run the script again.</li>
+              <li><span className="font-semibold text-slate-100">6.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
+              <li><span className="font-semibold text-slate-100">7.</span> Draw your art. Darker squares create fewer commits; brighter squares create more commits.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> In Generated Scripts, download <span className="text-cyan-100">PowerShell</span> if you are on Windows, or <span className="text-cyan-100">Bash</span> if you are on macOS or Linux.</li>
+              <li><span className="font-semibold text-slate-100">9.</span> Open PowerShell or Terminal in the folder where the script was downloaded, then run it. If you are not in that folder, use the full file path instead.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">Windows command</p>
-                <p className="mt-1 text-xs text-slate-400">Use this when PowerShell is open in the same folder as the downloaded file:</p>
-                <p className="mt-1 font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year}.ps1"</p>
-                <p className="mt-2 text-xs text-slate-400">If PowerShell says the file does not exist, use the full path from File Explorer:</p>
+                <p className="mt-1 text-xs text-slate-400">Use the full file path from File Explorer. This works no matter which folder PowerShell is open in:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year}.ps1"</p>
-                <p className="mt-2 text-xs text-slate-400">If your browser renamed the download, use that exact file name:</p>
-                <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year} (1).ps1"</p>
+                <p className="mt-2 text-xs text-slate-400">If your browser renamed the download, use that exact full path:</p>
+                <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year} (1).ps1"</p>
+                <p className="mt-2 text-xs text-slate-400">Only use this shorter version when PowerShell is open in the same folder as the downloaded file:</p>
+                <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File ".\commit-canvas-{year}.ps1"</p>
               </div>
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">macOS or Linux commands</p>
@@ -392,9 +393,9 @@ export function App() {
                 <p className="font-mono text-xs text-cyan-100">./commit-canvas-{year}.sh</p>
               </div>
             </div>
-            <ol className="mt-3 space-y-3" start={9}>
-              <li><span className="font-semibold text-slate-100">9.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If it asks for a GitHub repository URL, paste the URL for the empty repository you created.</li>
-              <li><span className="font-semibold text-slate-100">10.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
+            <ol className="mt-3 space-y-3" start={10}>
+              <li><span className="font-semibold text-slate-100">10.</span> When the script asks <span className="text-cyan-100">Push branch to origin now?</span>, type <span className="text-cyan-100">yes</span>. If it asks for a GitHub repository URL, paste the URL for the empty repository you created.</li>
+              <li><span className="font-semibold text-slate-100">11.</span> Open your GitHub profile and wait a few minutes. The graph should update if GitHub counts the commits.</li>
             </ol>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">For a clean design</p>
@@ -403,13 +404,27 @@ export function App() {
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If you already made commits but did not push</p>
               <p className="mt-1">Run these inside the folder where the commits were created:</p>
-              <p className="mt-2 font-mono text-cyan-100">git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git</p>
+              <p className="mt-2 font-mono text-cyan-100">git remote get-url origin *&gt; $null</p>
+              <p className="font-mono text-cyan-100">if ($LASTEXITCODE -eq 0) {'{'} git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git {'}'} else {'{'} git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git {'}'}</p>
               <p className="font-mono text-cyan-100">git push -u origin main</p>
             </div>
             <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
               <p className="font-semibold text-slate-200">If the art does not appear</p>
               <p className="mt-1">Check that Git is using an email attached to your GitHub account, the commits are on <span className="text-cyan-100">main</span>, and your contribution settings allow the commits to show. GitHub controls which contributions count.</p>
               <p className="mt-2">Use <span className="text-cyan-100">JSON</span> to save this design and <span className="text-cyan-100">Import</span> to restore it later. PNG is only a preview image.</p>
+            </div>
+            <div className="mt-4 rounded-md border border-line bg-ink/60 p-3 text-xs text-slate-400">
+              <p className="font-semibold text-slate-200">Enjoying Commit Canvas?</p>
+              <p className="mt-1">A GitHub star helps other people find the project.</p>
+              <a
+                className="mt-3 inline-flex items-center gap-2 rounded-md border border-line bg-panel px-3 py-2 text-sm font-medium text-slate-200 hover:border-cyan-300 hover:text-cyan-100"
+                href="https://github.com/adrhito/commitcanvas"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Star size={15} />
+                Star on GitHub
+              </a>
             </div>
           </section>
         </div>

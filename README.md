@@ -30,12 +30,15 @@ npm test
 
 For the cleanest result, use a new empty local folder and a new empty GitHub repository for each final artwork. Reusing an old art repository can layer old commits into the same contribution graph dates and distort the design. The generated script refuses to initialize inside a non-empty local art folder, and it never force-pushes or deletes history.
 
+The generated scripts check that Git has `user.name` and `user.email` configured before making commits. The email should be attached to the user's GitHub account so the commits can qualify for the contribution graph.
+
 The GitHub repository URL is used for `git remote add origin` so the generated script can push your commits. If you skipped that field, the script will ask for the URL before pushing.
 
 If you already made commits and saw `Push was not enabled`, run these inside the folder where the commits were created:
 
-```bash
-git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git
+```powershell
+git remote get-url origin *> $null
+if ($LASTEXITCODE -eq 0) { git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git } else { git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git }
 git push -u origin main
 ```
 

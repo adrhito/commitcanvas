@@ -53,6 +53,9 @@ function remoteUrl(config: ScriptConfig): string {
 export function generateBashScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
   const rows = commitRows(config.year, cells, config);
   const folderName = repoFolderName(config);
+  const emptyBlock = rows.length
+    ? []
+    : ['echo "No filled cells were selected; nothing to commit."', 'exit 0'];
   const setup = config.initializeRepo
     ? [
         `REPO_NAME=${sh(folderName)}`,
@@ -94,7 +97,7 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
       ]
     : [
         'echo "Push was not enabled. To push manually later, run:"',
-        'echo "  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git"',
+        'echo "  if git remote get-url origin >/dev/null 2>&1; then git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git; else git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git; fi"',
         'echo "  git push -u origin $BRANCH_NAME"',
       ];
 
@@ -106,11 +109,18 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
     'if ! command -v git >/dev/null 2>&1; then echo "Git is not installed or not on PATH."; exit 1; fi',
     `BRANCH_NAME=${sh(config.branchName)}`,
     `MESSAGE_PREFIX=${sh(config.commitMessagePrefix)}`,
+    ...emptyBlock,
     ...setup,
     'git checkout -B "$BRANCH_NAME"',
+    'if [ -z "$(git config user.name)" ] || [ -z "$(git config user.email)" ]; then',
+    '  echo "Git needs your name and an email attached to your GitHub account before it can create qualifying commits."',
+    '  echo "Run these commands, then run this script again:"',
+    '  echo "  git config --global user.name \\"Your Name\\""',
+    '  echo "  git config --global user.email \\"you@example.com\\""',
+    '  exit 1',
+    'fi',
     ...remoteBlock,
     `touch ${sh(fileName)}`,
-    rows.length ? '' : 'echo "No filled cells were selected; nothing to commit."',
     ...rows.map(
       (row) =>
         `echo "${row.dateKey} ${row.index}/${row.total}" >> ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git add ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git commit -m "$MESSAGE_PREFIX ${row.dateKey} #${row.index}"`,
@@ -124,6 +134,9 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
 export function generatePowerShellScript(cells: Record<string, Intensity>, config: ScriptConfig): string {
   const rows = commitRows(config.year, cells, config);
   const folderName = repoFolderName(config);
+  const emptyBlock = rows.length
+    ? []
+    : ['Write-Host "No filled cells were selected; nothing to commit."', 'exit 0'];
   const setup = config.initializeRepo
     ? [
         '$StartDirectory = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }',
@@ -142,21 +155,25 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
   const remoteBlock = remote
     ? [
         `$RemoteUrl = ${ps(remote)}`,
-        'if (git remote get-url origin 2>$null) {',
+        'git remote get-url origin *> $null',
+        'if ($LASTEXITCODE -eq 0) {',
         '  git remote set-url origin $RemoteUrl',
         '} else {',
         '  git remote add origin $RemoteUrl',
+        '  if ($LASTEXITCODE -ne 0) { Write-Error "Could not add the origin remote. Check the GitHub repository URL."; exit 1 }',
         '}',
       ]
-    : ['Write-Host "No GitHub repository URL was provided. Add origin manually before pushing."'];
+    : ['Write-Host "No GitHub repository URL was prefilled. If you choose to push, the script will ask for it."'];
   const pushBlock = config.autoPush
     ? [
         '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
         'if ($ConfirmPush -eq "yes") {',
-        '  if (-not (git remote get-url origin 2>$null)) {',
+        '  git remote get-url origin *> $null',
+        '  if ($LASTEXITCODE -ne 0) {',
         '    $RemoteUrl = Read-Host "Paste your GitHub repository URL, then press Enter"',
         '    if ([string]::IsNullOrWhiteSpace($RemoteUrl)) { Write-Error "No GitHub repository URL was provided. Skipping push."; exit 1 }',
         '    git remote add origin $RemoteUrl',
+        '    if ($LASTEXITCODE -ne 0) { Write-Error "Could not add the origin remote. Check the GitHub repository URL."; exit 1 }',
         '  }',
         '  git push -u origin $BranchName',
         '  if ($LASTEXITCODE -ne 0) {',
@@ -167,7 +184,8 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
       ]
     : [
         'Write-Host "Push was not enabled. To push manually later, run:"',
-        'Write-Host "  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git"',
+        "Write-Host '  git remote get-url origin *> $null'",
+        "Write-Host '  if ($LASTEXITCODE -eq 0) { git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git } else { git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git }'",
         'Write-Host "  git push -u origin $BranchName"',
       ];
 
@@ -181,11 +199,19 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     'if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Error "Git is not installed or not on PATH."; exit 1 }',
     `$BranchName = ${ps(config.branchName)}`,
     `$MessagePrefix = ${ps(config.commitMessagePrefix)}`,
+    ...emptyBlock,
     ...setup,
     'git checkout -B $BranchName',
+    'git config user.name *> $null',
+    '$GitUserNameConfigured = $LASTEXITCODE -eq 0',
+    'git config user.email *> $null',
+    '$GitUserEmailConfigured = $LASTEXITCODE -eq 0',
+    'if (-not $GitUserNameConfigured -or -not $GitUserEmailConfigured) {',
+    "  Write-Error 'Git needs your name and an email attached to your GitHub account before it can create qualifying commits. Run: git config --global user.name \"Your Name\"; git config --global user.email \"you@example.com\"; then run this script again.'",
+    '  exit 1',
+    '}',
     ...remoteBlock,
     `New-Item -ItemType File -Force -Path ${ps(fileName)} | Out-Null`,
-    rows.length ? '' : 'Write-Host "No filled cells were selected; nothing to commit."',
     ...rows.map(
       (row) =>
         `$env:GIT_AUTHOR_DATE = "${row.dateKey}T12:00:00"; $env:GIT_COMMITTER_DATE = "${row.dateKey}T12:00:00"; Add-Content -Path ${ps(fileName)} -Value "${row.dateKey} ${row.index}/${row.total}"; git add ${ps(fileName)}; git commit -m "$MessagePrefix ${row.dateKey} #${row.index}"`,

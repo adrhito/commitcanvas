@@ -30,8 +30,28 @@ describe('script generation', () => {
     expect(script).toContain('Read-Host "Paste your GitHub repository URL, then press Enter"');
     expect(script).toContain('$env:GIT_COMMITTER_DATE = "2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin $RemoteUrl');
+    expect(script).toContain('git remote get-url origin *> $null');
+    expect(script).not.toContain('if (git remote get-url origin');
+    expect(script).not.toContain('if (-not (git remote get-url origin');
+    expect(script).toContain('git config --global user.name "Your Name"');
+    expect(script).not.toContain('\\"Your Name\\"');
     expect(script).toContain('If the GitHub repository is not empty, create a new empty GitHub repository');
     expect(script).toContain('# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"');
+  });
+
+  it('exits before setup when there are no filled cells', () => {
+    const script = generatePowerShellScript({}, { ...config, initializeRepo: true });
+
+    expect(script).toContain('Write-Host "No filled cells were selected; nothing to commit."');
+    expect(script.indexOf('No filled cells were selected')).toBeLessThan(script.indexOf('git init'));
+  });
+
+  it('asks for a GitHub URL at push time when PowerShell has no prefilled remote', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, remoteUrl: '' });
+
+    expect(script).toContain('No GitHub repository URL was prefilled');
+    expect(script).toContain('$RemoteUrl = Read-Host "Paste your GitHub repository URL, then press Enter"');
+    expect(script).toContain('git remote add origin $RemoteUrl');
   });
 
   it('treats an accidental URL folder name as a remote URL', () => {
@@ -52,6 +72,8 @@ describe('script generation', () => {
   it('prints manual push commands when confirmed push is disabled', () => {
     const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, autoPush: false });
 
+    expect(script).toContain("Write-Host '  git remote get-url origin *> $null'");
+    expect(script).toContain('git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git');
     expect(script).toContain('git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git');
     expect(script).toContain('git push -u origin $BranchName');
   });
