@@ -31,12 +31,55 @@ describe('script generation', () => {
     expect(script).toContain('Read-Host "Paste your GitHub repository URL, then press Enter"');
     expect(script).toContain('$env:GIT_COMMITTER_DATE = "2026-01-01T12:00:00"');
     expect(script).toContain('git remote add origin $RemoteUrl');
-    expect(script).toContain('git remote get-url origin *> $null');
-    expect(script).not.toContain('if (git remote get-url origin');
-    expect(script).not.toContain('if (-not (git remote get-url origin');
     expect(script).toContain('git config --global user.name "Your Name"');
     expect(script).not.toContain('\\"Your Name\\"');
     expect(script).toContain('# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"');
+  });
+
+  it('refuses to run when PowerShell has no script file, which is what pasting looks like', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, initializeRepo: true });
+
+    expect(script).toContain('if (-not $PSCommandPath) {');
+    expect(script).toContain('not by pasting it into a PowerShell window');
+    // The guard has to come before anything that prompts or touches the disk.
+    expect(script.indexOf('$PSCommandPath')).toBeLessThan(script.indexOf('Read-Host'));
+    expect(script.indexOf('$PSCommandPath')).toBeLessThan(script.indexOf('git init'));
+    // $PSScriptRoot is empty in that same case, so the folder is anchored to the script file instead.
+    expect(script).toContain('$StartDirectory = Split-Path -Parent $PSCommandPath');
+    expect(script).not.toContain('$PSScriptRoot');
+  });
+
+  it('refuses to run bash prompts without a terminal', () => {
+    const script = generateBashScript({ '2026-01-01': 1 }, { ...config, initializeRepo: true });
+
+    expect(script).toContain('if [ ! -t 0 ]; then');
+    expect(script.indexOf('if [ ! -t 0 ]; then')).toBeLessThan(script.indexOf('read -r -p'));
+  });
+
+  it('probes git through a helper instead of redirecting native stderr', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, initializeRepo: true, replaceExistingHistory: true });
+
+    // Under $ErrorActionPreference = "Stop", Windows PowerShell 5.1 turns native stderr into a
+    // terminating NativeCommandError, so these redirections used to end the run before any commit.
+    expect(script).not.toContain('git remote get-url origin *> $null');
+    expect(script).not.toContain('git remote get-url origin 2>$null');
+    expect(script).not.toContain('git fetch origin $BranchName *> $null');
+    expect(script).not.toContain('git config user.name *> $null');
+    expect(script).toContain('function Invoke-GitQuiet {');
+    expect(script).toContain('$OriginLookup = Invoke-GitQuiet remote get-url origin');
+    expect(script).toContain('Invoke-GitQuiet fetch origin $BranchName | Out-Null');
+    expect(script).toContain('$GitUserName = Invoke-GitQuiet config user.name');
+  });
+
+  it('checks that the commits landed before offering to push', () => {
+    const powershell = generatePowerShellScript({ '2026-01-01': 2 }, { ...config, initializeRepo: true });
+    const bash = generateBashScript({ '2026-01-01': 2 }, { ...config, initializeRepo: true });
+
+    expect(powershell).toContain('$ExpectedCommits = 2');
+    expect(powershell).toContain('$CommitCountLookup = Invoke-GitQuiet rev-list --count HEAD');
+    expect(powershell.indexOf('$ExpectedCommits = 2')).toBeLessThan(powershell.indexOf('Read-Host "Push branch'));
+    expect(bash).toContain('EXPECTED_COMMITS=2');
+    expect(bash.indexOf('EXPECTED_COMMITS=2')).toBeLessThan(bash.indexOf('read -r -p "Push branch'));
   });
 
   it('generates explicit replacement mode with typed confirmation and force-with-lease', () => {
@@ -64,6 +107,13 @@ describe('script generation', () => {
     expect(script).toContain('git remote add origin $RemoteUrl');
   });
 
+  it('defines $ReplaceHistory even when it does not initialize a repository', () => {
+    const script = generatePowerShellScript({ '2026-01-01': 1 }, config);
+
+    expect(script).toContain('$ReplaceHistory = $false');
+    expect(script.indexOf('$ReplaceHistory = $false')).toBeLessThan(script.indexOf('if ($ReplaceHistory) {'));
+  });
+
   it('treats an accidental URL folder name as a remote URL', () => {
     const urlConfig = {
       ...config,
@@ -80,11 +130,10 @@ describe('script generation', () => {
     expect(script).not.toContain("$RepoName = 'https://github.com/adrhito/commit-canvas-art'");
   });
 
-  it('prints manual push commands when confirmed push is disabled', () => {
+  it('prints manual push commands that work when confirmed push is disabled', () => {
     const script = generatePowerShellScript({ '2026-01-01': 1 }, { ...config, autoPush: false });
 
-    expect(script).toContain("Write-Host '  git remote get-url origin *> $null'");
-    expect(script).toContain('git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git');
+    expect(script).not.toContain('*> $null');
     expect(script).toContain('git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git');
     expect(script).toContain('git push -u origin $BranchName');
   });

@@ -339,7 +339,7 @@ export function App() {
         </aside>
         <div className="min-w-0 space-y-4">
           <GridEditor year={year} cells={cells} tool={tool} intensity={intensity} onPaint={paint} />
-          <ScriptGenerator bash={bash} powershell={powershell} onCopy={copy} onDownload={download} />
+          <ScriptGenerator bash={bash} powershell={powershell} year={year} onCopy={copy} onDownload={download} />
           <Education />
         </div>
         <div className="min-w-0">
@@ -376,13 +376,13 @@ export function App() {
               <li><span className="font-semibold text-slate-100">5.</span> Make sure Git has your name and a GitHub email. If the script says they are missing, run the two commands it prints, then run the script again.</li>
               <li><span className="font-semibold text-slate-100">6.</span> Leave <span className="text-cyan-100">Branch name</span> as <span className="text-cyan-100">main</span>. Keep <span className="text-cyan-100">Initialize a new repository</span> and <span className="text-cyan-100">Offer confirmed push</span> checked.</li>
               <li><span className="font-semibold text-slate-100">7.</span> Draw your art. The current year follows GitHub's rolling one-year profile graph ending today, not January 1 through December 31.</li>
-              <li><span className="font-semibold text-slate-100">8.</span> In Generated Scripts, click <span className="text-cyan-100">Copy PowerShell To Paste</span>. Open PowerShell, paste the whole block, and press Enter.</li>
+              <li><span className="font-semibold text-slate-100">8.</span> In Generated Scripts, click <span className="text-cyan-100">Download PowerShell Script</span>. Open PowerShell and run the saved file by its full path, as shown below. Do not paste the script into the PowerShell window: PowerShell would answer the script's own confirmation prompts with the remaining pasted lines and cancel the run.</li>
               <li><span className="font-semibold text-slate-100">9.</span> If the script warns that it will replace history, type <span className="text-cyan-100">replace</span> only if this is an art-only repository you are willing to overwrite.</li>
             </ol>
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
               <div className="rounded-md border border-line bg-ink/60 p-3">
                 <p className="font-semibold text-slate-100">Windows command</p>
-                <p className="mt-1 text-xs text-slate-400">Easiest: copy the generated PowerShell block, paste it into PowerShell, and press Enter. If you download instead, use the full file path:</p>
+                <p className="mt-1 text-xs text-slate-400">Run the downloaded file by its full path:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year}.ps1"</p>
                 <p className="mt-2 text-xs text-slate-400">If your browser renamed the download, use that exact full path:</p>
                 <p className="font-mono text-xs text-cyan-100">powershell -ExecutionPolicy Bypass -File "D:\commit-canvas-{year} (1).ps1"</p>
