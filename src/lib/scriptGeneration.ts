@@ -54,9 +54,22 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
   const rows = commitRows(config.year, cells, config);
   const folderName = repoFolderName(config);
   const replaceExistingHistory = config.replaceExistingHistory;
+  const prompts = replaceExistingHistory || config.autoPush;
   const emptyBlock = rows.length
     ? []
     : ['echo "No filled cells were selected; nothing to commit."', 'exit 0'];
+  // The script asks for typed confirmation, so stdin has to be the terminal. Piping the script
+  // into bash (curl ... | bash) makes read consume the script's own remaining lines as answers.
+  const stdinGuard = prompts
+    ? [
+        'if [ ! -t 0 ]; then',
+        '  echo "Run this script from a saved file in an interactive terminal:"',
+        '  echo "  chmod +x commit-canvas.sh && ./commit-canvas.sh"',
+        '  echo "It asks for typed confirmation, so piping it into bash would feed the script to its own prompts."',
+        '  exit 1',
+        'fi',
+      ]
+    : [];
   const setup = config.initializeRepo
     ? [
         `REPO_NAME=${sh(folderName)}`,
@@ -122,6 +135,18 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
       ]
     : ['git checkout -B "$BRANCH_NAME"'];
   const finalizeBranchBlock = replaceExistingHistory ? ['git branch -M "$BRANCH_NAME"'] : [];
+  // Commits can fail quietly (commit signing, a pre-commit hook), so confirm the work landed before pushing.
+  const verifyBlock = rows.length
+    ? [
+        `EXPECTED_COMMITS=${rows.length}`,
+        'ACTUAL_COMMITS="$(git rev-list --count HEAD 2>/dev/null || echo 0)"',
+        'if [ "$ACTUAL_COMMITS" -lt "$EXPECTED_COMMITS" ]; then',
+        '  echo "Expected $EXPECTED_COMMITS commits but the branch has $ACTUAL_COMMITS. Check the Git output above; commit signing or a pre-commit hook can block commits."',
+        '  exit 1',
+        'fi',
+        'echo "Created $EXPECTED_COMMITS commits on $BRANCH_NAME."',
+      ]
+    : [];
   const pushBlock = config.autoPush
     ? replaceExistingHistory
       ? [
@@ -151,8 +176,9 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
           'fi',
         ]
     : [
-        'echo "Push was not enabled. To push manually later, run:"',
-        'echo "  if git remote get-url origin >/dev/null 2>&1; then git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git; else git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git; fi"',
+        'echo "Push was not enabled. To push manually later, run these inside the art folder:"',
+        'echo "  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git"',
+        'echo "  (if origin already exists, use git remote set-url instead of git remote add)"',
         'echo "  git push -u origin $BRANCH_NAME"',
       ];
 
@@ -161,10 +187,12 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
     'set -euo pipefail',
     '',
     '# Commit Canvas generated script. Run only in a repository you own or are authorized to modify.',
+    '# Save this file, then run it: chmod +x commit-canvas.sh && ./commit-canvas.sh',
     'if ! command -v git >/dev/null 2>&1; then echo "Git is not installed or not on PATH."; exit 1; fi',
     `BRANCH_NAME=${sh(config.branchName)}`,
     `MESSAGE_PREFIX=${sh(config.commitMessagePrefix)}`,
     ...emptyBlock,
+    ...stdinGuard,
     ...setup,
     ...remoteBlock,
     ...branchBlock,
@@ -181,6 +209,7 @@ export function generateBashScript(cells: Record<string, Intensity>, config: Scr
         `echo "${row.dateKey} ${row.index}/${row.total}" >> ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git add ${sh(fileName)} && GIT_AUTHOR_DATE="${row.dateKey}T12:00:00" GIT_COMMITTER_DATE="${row.dateKey}T12:00:00" git commit -m "$MESSAGE_PREFIX ${row.dateKey} #${row.index}"`,
     ),
     ...finalizeBranchBlock,
+    ...verifyBlock,
     ...pushBlock,
     'echo "Done."',
     '',
@@ -194,9 +223,39 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
   const emptyBlock = rows.length
     ? []
     : ['Write-Host "No filled cells were selected; nothing to commit."', 'exit 0'];
+  // Pasting the script into an open PowerShell window silently breaks it: Read-Host answers itself
+  // with the next pasted line, and the console can split a long pasted line in half.
+  // $PSCommandPath is only set when PowerShell runs the script from a file.
+  const pasteGuard = [
+    'if (-not $PSCommandPath) {',
+    '  Write-Warning "Commit Canvas: run this script from the saved .ps1 file, not by pasting it into a PowerShell window."',
+    '  Write-Warning "When pasted, PowerShell answers the confirmation prompts with the remaining pasted lines, so the run is cancelled before any commit is made."',
+    '  Write-Host "Save the script, then run it with its full path, for example:"',
+    "  Write-Host '  powershell -ExecutionPolicy Bypass -File \"C:\\Users\\you\\Downloads\\commit-canvas.ps1\"'",
+    '  exit 1',
+    '}',
+  ];
+  // Windows PowerShell 5.1 turns native-command stderr into a NativeCommandError, which is a
+  // terminating error while $ErrorActionPreference is Stop. Every probing git call goes through
+  // here so an expected failure (no origin yet, nothing to remove) reports an exit code instead
+  // of killing the run.
+  const gitHelper = [
+    'function Invoke-GitQuiet {',
+    '  param([Parameter(ValueFromRemainingArguments = $true)][string[]]$GitArgs)',
+    '  $PreviousErrorActionPreference = $ErrorActionPreference',
+    '  $ErrorActionPreference = "Continue"',
+    '  try {',
+    '    $Output = (& git @GitArgs 2>&1 | ForEach-Object { "$_" }) -join [Environment]::NewLine',
+    '    $Code = $LASTEXITCODE',
+    '  } finally {',
+    '    $ErrorActionPreference = $PreviousErrorActionPreference',
+    '  }',
+    '  return [pscustomobject]@{ ExitCode = $Code; Output = $Output }',
+    '}',
+  ];
   const setup = config.initializeRepo
     ? [
-        '$StartDirectory = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }',
+        '$StartDirectory = Split-Path -Parent $PSCommandPath',
         `$RepoName = ${ps(folderName)}`,
         `$ReplaceExistingHistory = $${replaceExistingHistory ? 'true' : 'false'}`,
         '$ReplaceHistory = $false',
@@ -227,25 +286,29 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
         '  New-Item -ItemType Directory -Force -Path $RepoPath | Out-Null',
         '  Set-Location $RepoPath',
         '}',
+        'Write-Host "Working in $RepoPath"',
         'git init',
       ]
-    : ['if (-not (Test-Path .git)) { Write-Error "Run this inside a Git repository, or enable new repository initialization."; exit 1 }'];
+    : [
+        '$ReplaceHistory = $false',
+        'if (-not (Test-Path .git)) { Write-Error "Run this inside a Git repository, or enable new repository initialization."; exit 1 }',
+      ];
   const remote = remoteUrl(config);
   const remoteBlock = remote
     ? [
         `$RemoteUrl = ${ps(remote)}`,
+        '$OriginLookup = Invoke-GitQuiet remote get-url origin',
         'if ($ReplaceHistory) {',
-        '  $CurrentRemote = git remote get-url origin 2>$null',
-        '  if ($LASTEXITCODE -eq 0) {',
-        '    if ($CurrentRemote.Trim() -ne $RemoteUrl) { Write-Error "This local folder points to $CurrentRemote, not $RemoteUrl. Use the matching art repository URL or a different folder."; exit 1 }',
+        '  if ($OriginLookup.ExitCode -eq 0) {',
+        '    if ($OriginLookup.Output.Trim() -ne $RemoteUrl) { Write-Error "This local folder points to $($OriginLookup.Output.Trim()), not $RemoteUrl. Use the matching art repository URL or a different folder."; exit 1 }',
         '  } else {',
         '    git remote add origin $RemoteUrl',
         '    if ($LASTEXITCODE -ne 0) { Write-Error "Could not add the origin remote. Check the GitHub repository URL."; exit 1 }',
         '  }',
         '} else {',
-        '  git remote get-url origin *> $null',
-        '  if ($LASTEXITCODE -eq 0) {',
+        '  if ($OriginLookup.ExitCode -eq 0) {',
         '    git remote set-url origin $RemoteUrl',
+        '    if ($LASTEXITCODE -ne 0) { Write-Error "Could not update the origin remote. Check the GitHub repository URL."; exit 1 }',
         '  } else {',
         '    git remote add origin $RemoteUrl',
         '    if ($LASTEXITCODE -ne 0) { Write-Error "Could not add the origin remote. Check the GitHub repository URL."; exit 1 }',
@@ -257,21 +320,34 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     ? [
         '$ReplacementBranch = "commit-canvas-replacement-$([DateTimeOffset]::Now.ToUnixTimeSeconds())"',
         'git checkout --orphan $ReplacementBranch',
-        '$PreviousErrorActionPreference = $ErrorActionPreference',
-        '$ErrorActionPreference = "Continue"',
-        'git rm -rf . *> $null',
-        '$ErrorActionPreference = $PreviousErrorActionPreference',
+        'if ($LASTEXITCODE -ne 0) { Write-Error "Could not start a fresh branch in this folder."; exit 1 }',
+        'Invoke-GitQuiet rm -rf . | Out-Null',
         'Get-ChildItem -Force -LiteralPath . | Where-Object { $_.Name -ne ".git" } | Remove-Item -Recurse -Force',
       ]
-    : ['git checkout -B $BranchName'];
+    : [
+        'git checkout -B $BranchName',
+        'if ($LASTEXITCODE -ne 0) { Write-Error "Could not switch to branch $BranchName."; exit 1 }',
+      ];
   const finalizeBranchBlock = replaceExistingHistory ? ['git branch -M $BranchName'] : [];
+  // Commits can fail quietly (commit signing, a pre-commit hook), so confirm the work landed before pushing.
+  const verifyBlock = rows.length
+    ? [
+        `$ExpectedCommits = ${rows.length}`,
+        '$CommitCountLookup = Invoke-GitQuiet rev-list --count HEAD',
+        '$ActualCommits = if ($CommitCountLookup.ExitCode -eq 0) { [int]$CommitCountLookup.Output.Trim() } else { 0 }',
+        'if ($ActualCommits -lt $ExpectedCommits) {',
+        '  Write-Error "Expected $ExpectedCommits commits but the branch has $ActualCommits. Check the Git output above; commit signing or a pre-commit hook can block commits."',
+        '  exit 1',
+        '}',
+        'Write-Host "Created $ExpectedCommits commits on $BranchName."',
+      ]
+    : [];
   const pushBlock = config.autoPush
     ? replaceExistingHistory
       ? [
           '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
           'if ($ConfirmPush -eq "yes") {',
-          '  git remote get-url origin *> $null',
-          '  if ($LASTEXITCODE -ne 0) {',
+          '  if ((Invoke-GitQuiet remote get-url origin).ExitCode -ne 0) {',
           '    $RemoteUrl = Read-Host "Paste your GitHub repository URL, then press Enter"',
           '    if ([string]::IsNullOrWhiteSpace($RemoteUrl)) { Write-Error "No GitHub repository URL was provided. Skipping push."; exit 1 }',
           '    git remote add origin $RemoteUrl',
@@ -280,7 +356,7 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
           '  Write-Warning "This will replace origin/$BranchName history for the configured art repository."',
           '  $ConfirmForcePush = Read-Host "Type replace again to force-update the remote branch"',
           '  if ($ConfirmForcePush -ne "replace") { Write-Host "Push cancelled."; exit 1 }',
-          '  git fetch origin $BranchName *> $null',
+          '  Invoke-GitQuiet fetch origin $BranchName | Out-Null',
           '  git push --force-with-lease -u origin $BranchName',
           '  if ($LASTEXITCODE -ne 0) {',
           '    Write-Error "Push failed. Check that the GitHub repository URL is correct and that you are authorized to update this branch."',
@@ -291,8 +367,7 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
       : [
           '$ConfirmPush = Read-Host "Push branch to origin now? Type yes to continue"',
           'if ($ConfirmPush -eq "yes") {',
-          '  git remote get-url origin *> $null',
-          '  if ($LASTEXITCODE -ne 0) {',
+          '  if ((Invoke-GitQuiet remote get-url origin).ExitCode -ne 0) {',
           '    $RemoteUrl = Read-Host "Paste your GitHub repository URL, then press Enter"',
           '    if ([string]::IsNullOrWhiteSpace($RemoteUrl)) { Write-Error "No GitHub repository URL was provided. Skipping push."; exit 1 }',
           '    git remote add origin $RemoteUrl',
@@ -306,9 +381,9 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
           '}',
         ]
     : [
-        'Write-Host "Push was not enabled. To push manually later, run:"',
-        "Write-Host '  git remote get-url origin *> $null'",
-        "Write-Host '  if ($LASTEXITCODE -eq 0) { git remote set-url origin https://github.com/YOUR-USERNAME/YOUR-REPO.git } else { git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git }'",
+        'Write-Host "Push was not enabled. To push manually later, run these inside the art folder:"',
+        "Write-Host '  git remote add origin https://github.com/YOUR-USERNAME/YOUR-REPO.git'",
+        "Write-Host '  (if origin already exists, use git remote set-url instead of git remote add)'",
         'Write-Host "  git push -u origin $BranchName"',
       ];
 
@@ -316,9 +391,11 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     '$ErrorActionPreference = "Stop"',
     '',
     '# Commit Canvas generated script. Run only in a repository you own or are authorized to modify.',
-    '# To run a downloaded file from anywhere on Windows, use the full path:',
+    '# Save this file first, then run it by full path. Do not paste it into an open PowerShell window.',
     '# powershell -ExecutionPolicy Bypass -File "D:\\commit-canvas.ps1"',
     '# If your browser renamed the file, use that exact renamed .ps1 filename.',
+    ...pasteGuard,
+    ...gitHelper,
     'if (-not (Get-Command git -ErrorAction SilentlyContinue)) { Write-Error "Git is not installed or not on PATH."; exit 1 }',
     `$BranchName = ${ps(config.branchName)}`,
     `$MessagePrefix = ${ps(config.commitMessagePrefix)}`,
@@ -326,15 +403,13 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     ...setup,
     ...remoteBlock,
     ...branchBlock,
-    'git config user.name *> $null',
-    '$GitUserNameConfigured = $LASTEXITCODE -eq 0',
-    'git config user.email *> $null',
-    '$GitUserEmailConfigured = $LASTEXITCODE -eq 0',
-    'if (-not $GitUserNameConfigured -or -not $GitUserEmailConfigured) {',
+    '$GitUserName = Invoke-GitQuiet config user.name',
+    '$GitUserEmail = Invoke-GitQuiet config user.email',
+    'if ($GitUserName.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($GitUserName.Output) -or $GitUserEmail.ExitCode -ne 0 -or [string]::IsNullOrWhiteSpace($GitUserEmail.Output)) {',
     "  Write-Error 'Git needs your name and an email attached to your GitHub account before it can create qualifying commits. Run: git config --global user.name \"Your Name\"; git config --global user.email \"you@example.com\"; then run this script again.'",
     '  exit 1',
     '}',
-    `Set-Content -Path ${ps(fileName)} -Value ''`,
+    `Set-Content -Path ${ps(fileName)} -Value '' -NoNewline`,
     ...rows.map(
       (row) =>
         `$env:GIT_AUTHOR_DATE = "${row.dateKey}T12:00:00"; $env:GIT_COMMITTER_DATE = "${row.dateKey}T12:00:00"; Add-Content -Path ${ps(fileName)} -Value "${row.dateKey} ${row.index}/${row.total}"; git add ${ps(fileName)}; git commit -m "$MessagePrefix ${row.dateKey} #${row.index}"`,
@@ -342,6 +417,7 @@ export function generatePowerShellScript(cells: Record<string, Intensity>, confi
     ...finalizeBranchBlock,
     'Remove-Item Env:\\GIT_AUTHOR_DATE -ErrorAction SilentlyContinue',
     'Remove-Item Env:\\GIT_COMMITTER_DATE -ErrorAction SilentlyContinue',
+    ...verifyBlock,
     ...pushBlock,
     'Write-Host "Done."',
     '',
